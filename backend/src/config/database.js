@@ -4,4 +4,10 @@ const mongoDatabase = require('./mongoDatabase');
 // to connect to MongoDB and restore full functionality.
 const supabase = mongoDatabase;
 
-module.exports = { supabase };
+module.exports = {
+  supabase,
+  getDb: () => mongoDatabase.getDb(),
+  getClient: () => mongoDatabase.getClient(),
+  waitForReady: () => mongoDatabase.waitForReady(),
+  isMongoConnected: () => mongoDatabase.isMongoConnected(),
+};

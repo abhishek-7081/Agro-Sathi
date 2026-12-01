@@ -37,9 +37,18 @@ const LocationSearchInput = ({
 
   if (!isLoaded) {
     return (
-      <div className="theme-subtle text-sm flex items-center gap-2">
-        <Loader className="animate-spin w-4 h-4" />
-        <span>{t('location.loading_maps')}</span>
+      <div className="space-y-1.5">
+        <label className="block text-sm font-semibold theme-heading">{label}</label>
+        <input
+          value={value?.address || ''}
+          onChange={onChange}
+          placeholder={placeholder || t('location.search_address')}
+          className="theme-input"
+        />
+        <div className="theme-subtle text-xs flex items-center gap-1.5">
+          <Loader className="animate-spin w-3.5 h-3.5" />
+          <span>{t('location.loading_maps')}</span>
+        </div>
       </div>
     );
   }
@@ -83,7 +92,9 @@ const PlacesAutocomplete = ({
   }, [value, setValue, searchValue]);
 
   const handleInput = (e) => {
-    setValue(e.target.value);
+    if (ready) {
+      setValue(e.target.value);
+    }
     onChange(e);
   };
 
@@ -136,9 +147,8 @@ const PlacesAutocomplete = ({
         <div className="relative flex-1">
           <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-subtle" />
           <input
-            value={searchValue}
+            value={ready ? searchValue : (value?.address || '')}
             onChange={handleInput}
-            disabled={!ready}
             placeholder={placeholder || t('location.search_address')}
             className="theme-input pl-9"
           />

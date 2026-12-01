@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/user.controller');
+const logisticsController = require('../controllers/logistics.controller');
 const { verifyToken } = require('../middleware/auth.middleware');
 
 // All user routes require authentication
@@ -15,6 +16,13 @@ router.put('/notification-preferences', userController.updateNotificationPrefere
 
 router.get('/applications', userController.getUserApplications);
 router.get('/alerts', userController.getUserAlerts);
+
+// Vehicle ownership management directly via user profile
+router.get('/vehicles', logisticsController.getMyVehicles);
+router.post('/vehicles', logisticsController.createVehicle);
+router.put('/vehicles/:vehicleId', logisticsController.updateVehicle);
+router.patch('/vehicles/:vehicleId/availability', logisticsController.toggleVehicleAvailability);
+router.delete('/vehicles/:vehicleId', logisticsController.deleteVehicle);
 
 router.post('/delete-account', userController.deleteAccount);
 

@@ -5,7 +5,8 @@ import ChangePassword from '../components/profile/ChangePassword';
 import NotificationSettings from '../components/profile/NotificationSettings';
 import ApplicationHistory from '../components/profile/ApplicationHistory';
 import AlertHistory from '../components/profile/AlertHistory';
-import { User, Lock, Bell, FileText, History } from 'lucide-react';
+import VehicleManager from '../components/shipments/VehicleManager';
+import { User, Lock, Bell, FileText, History, Truck } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function Profile() {
@@ -32,10 +33,14 @@ export default function Profile() {
 
         <div className="agri-card overflow-hidden">
           <Tabs defaultValue="edit" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-1.5 theme-surface-soft p-2.5">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-6 gap-1.5 theme-surface-soft p-2.5">
               <TabsTrigger value="edit" className="flex items-center justify-center gap-2">
                 <User size={16} />
                 <span className="truncate">{t('profile.title')}</span>
+              </TabsTrigger>
+              <TabsTrigger value="vehicles" className="flex items-center justify-center gap-2">
+                <Truck size={16} />
+                <span className="truncate">My Vehicles</span>
               </TabsTrigger>
               <TabsTrigger value="password" className="flex items-center justify-center gap-2">
                 <Lock size={16} />
@@ -58,6 +63,9 @@ export default function Profile() {
             <div className="p-6 md:p-8">
               <TabsContent value="edit" className="mt-0">
                 <EditProfile user={user} />
+              </TabsContent>
+              <TabsContent value="vehicles" className="mt-0">
+                <VehicleManager />
               </TabsContent>
               <TabsContent value="password" className="mt-0">
                 <ChangePassword />

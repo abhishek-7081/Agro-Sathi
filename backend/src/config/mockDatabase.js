@@ -648,7 +648,84 @@ const mockDatabase = {
         return chain;
       }
     };
-  }
+  },
+  __getStore(table) {
+    if (table === 'users') {
+      return {
+        async find(query = {}) {
+          const all = Array.from(users.values()).filter((u) => typeof u.id === 'string' && u.id.length < 10);
+          return all.filter((item) => Object.entries(query).every(([k, v]) => item[k] === v));
+        },
+        async findOne(query = {}) {
+          const list = await this.find(query);
+          return list[0] || null;
+        },
+      };
+    }
+    if (table === 'shipments') {
+      return {
+        async find(query = {}) {
+          return Array.from(shipments.values()).filter((item) =>
+            Object.entries(query).every(([k, v]) => item[k] === v)
+          );
+        },
+        async findOne(query = {}) {
+          const list = await this.find(query);
+          return list[0] || null;
+        },
+        async insertOne(doc) {
+          const key = doc.id || doc.shipment_id;
+          shipments.set(key, { ...doc });
+          return doc;
+        },
+        async findOneAndUpdate(filter, updateObj) {
+          for (const [k, item] of shipments.entries()) {
+            if (Object.entries(filter).every(([fk, fv]) => item[fk] === fv)) {
+              const updated = { ...item, ...(updateObj.$set || {}) };
+              shipments.set(k, updated);
+              return updated;
+            }
+          }
+          return null;
+        },
+      };
+    }
+    const list = getGenericTable(table);
+    return {
+      async find(query = {}) {
+        return list.filter((item) => Object.entries(query).every(([k, v]) => item[k] === v));
+      },
+      async findOne(query = {}) {
+        return list.find((item) => Object.entries(query).every(([k, v]) => item[k] === v)) || null;
+      },
+      async insertOne(doc) {
+        list.push({ ...doc });
+        return doc;
+      },
+      async findOneAndUpdate(filter, updateObj) {
+        const idx = list.findIndex((item) => Object.entries(filter).every(([fk, fv]) => item[fk] === fv));
+        if (idx === -1) return null;
+        list[idx] = { ...list[idx], ...(updateObj.$set || {}) };
+        return list[idx];
+      },
+      async updateMany(filter, updateObj) {
+        let count = 0;
+        for (let i = 0; i < list.length; i++) {
+          if (Object.entries(filter).every(([fk, fv]) => list[i][fk] === fv)) {
+            list[i] = { ...list[i], ...(updateObj.$set || {}) };
+            count++;
+          }
+        }
+        return { modifiedCount: count };
+      },
+      async deleteOne(filter) {
+        const idx = list.findIndex((item) => Object.entries(filter).every(([fk, fv]) => item[fk] === fv));
+        if (idx === -1) return { deletedCount: 0 };
+        list.splice(idx, 1);
+        return { deletedCount: 1 };
+      },
+    };
+  },
 };
 
 module.exports = mockDatabase;
