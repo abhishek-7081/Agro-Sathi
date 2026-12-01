@@ -1,4 +1,4 @@
-const Joi = require('joi');
+const Joi = require("joi");
 
 exports.createMarketPriceSchema = Joi.object({
   commodity: Joi.string().required(),
@@ -12,7 +12,7 @@ exports.createMarketPriceSchema = Joi.object({
 
 exports.createAlertSchema = Joi.object({
   commodity: Joi.string().required(),
-  market: Joi.string().allow(''),
+  market: Joi.string().allow(""),
   targetPrice: Joi.number().required().positive(),
-  alertType: Joi.string().valid('above', 'below').required(),
+  alertType: Joi.string().valid("above", "below").required(),
 });

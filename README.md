@@ -1,6 +1,6 @@
 # Smart Agriculture Platform
 
-A comprehensive, multilingual platform designed to empower farmers with real-time market data, AI-driven insights, weather forecasts, crop tracking, and a community forum. 
+A comprehensive, multilingual platform designed to empower farmers with real-time market data, AI-driven insights, weather forecasts, crop tracking, and a community forum.
 
 ---
 
@@ -24,6 +24,7 @@ A comprehensive, multilingual platform designed to empower farmers with real-tim
 The project follows a standard decoupled **MERN stack** architecture (MongoDB, Express.js, React, Node.js).
 
 ### Frontend (React + Vite)
+
 - **Framework**: Built with React and bundled via Vite for extremely fast HMR and optimized builds.
 - **Styling**: TailwindCSS is used for utility-first styling with custom themes.
 - **State Management & Data Fetching**: Standard React Hooks (useState, useEffect) are used along with Axios for API interactions.
@@ -31,6 +32,7 @@ The project follows a standard decoupled **MERN stack** architecture (MongoDB, E
 - **Routing**: `react-router-dom` manages client-side routing.
 
 ### Backend (Node.js + Express)
+
 - **API Architecture**: RESTful API structure with dedicated controllers, services, and route handlers.
 - **Database Wrapper**: A custom wrapper (`mongoDatabase.js`) translates the previously used Supabase queries into native MongoDB operations (`MongoClient`), ensuring seamless backward compatibility without changing controller logic.
 - **Background Jobs**: Node-cron/Bull jobs manage background tasks like fetching real-time market prices or dispatching alerts.
@@ -50,6 +52,7 @@ The project follows a standard decoupled **MERN stack** architecture (MongoDB, E
 ## 🛣️ Routes Map
 
 ### Backend Routes (`/api/v1/...`)
+
 - `/auth`: Registration, login, token refresh, and user sessions.
 - `/user` & `/users`: User profile management and preferences.
 - `/market`: Fetch market prices, history, and trends.
@@ -67,6 +70,7 @@ The project follows a standard decoupled **MERN stack** architecture (MongoDB, E
 - `/search`: Global search indexing across the app.
 
 ### Frontend Routes
+
 - `/`: Dashboard (Home)
 - `/login`, `/register`: Authentication pages
 - `/market`: Market trends & price analysis
@@ -82,11 +86,13 @@ The project follows a standard decoupled **MERN stack** architecture (MongoDB, E
 ## 🚀 Setup & Installation Steps
 
 ### Prerequisites
+
 - Node.js (v18 or higher recommended)
 - MongoDB instance (Local or Atlas)
 - API Keys for Sarvam, OpenWeather, and Google Maps
 
 ### 1. Clone & Install Dependencies
+
 ```bash
 # Install backend dependencies
 cd backend
@@ -104,6 +110,7 @@ python -m pip install -r "Plant disease dettection/requirements.txt"
 ### 2. Environment Variables (.env)
 
 **Backend `.env`** (create in `backend/.env`):
+
 ```env
 NODE_ENV=development
 PORT=5000
@@ -123,6 +130,7 @@ TWILIO_SMS_NUMBER=your_twilio_number
 ```
 
 **Frontend `.env`** (create in `frontend/.env`):
+
 ```env
 VITE_API_URL=http://localhost:5000/api/v1
 VITE_GOOGLE_MAPS_API_KEY=your_google_maps_key
@@ -131,6 +139,7 @@ VITE_GOOGLE_MAPS_API_KEY=your_google_maps_key
 ### 3. Database Configuration
 
 The project uses MongoDB. By default, it connects to `mongodb://localhost:27017/smart_agri`.
+
 - Ensure your MongoDB server is running locally.
 - On the first successful startup, the backend will auto-seed essential mock data (like initial `market_prices` and `schemes`) into the database if the collections are empty. This logic is handled in `backend/src/config/mongoDatabase.js`.
 
@@ -143,6 +152,7 @@ python "Plant disease dettection/train_model.py"
 ```
 
 This generates:
+
 - `Plant disease dettection/trained_plant_disease_model.keras`
 - `Plant disease dettection/model_metadata.json`
 - `Plant disease dettection/training_history_runtime.json`
@@ -150,21 +160,25 @@ This generates:
 ### 5. Running the Project
 
 **Recommended Windows startup for the complete app:**
+
 ```bash
 powershell -ExecutionPolicy Bypass -File .\start-smart-agri.ps1 -RebuildFrontend
 ```
 
 This starts:
+
 - Frontend: `http://127.0.0.1:3000`
 - Backend API: `http://127.0.0.1:5000/api/v1`
 - ML service: `http://127.0.0.1:8008`
 
 To stop everything:
+
 ```bash
 powershell -ExecutionPolicy Bypass -File .\stop-smart-agri.ps1
 ```
 
 **Manual development mode:**
+
 ```bash
 cd backend
 npm run dev
@@ -177,6 +191,7 @@ npm run dev
 **Endpoint:** `GET /api/v1/market/prices?crop=wheat`
 
 **Request:**
+
 ```http
 GET /api/v1/market/prices?crop=wheat HTTP/1.1
 Host: localhost:5000
@@ -184,6 +199,7 @@ Authorization: Bearer <token>
 ```
 
 **Response (200 OK):**
+
 ```json
 {
   "success": true,
@@ -203,6 +219,7 @@ Authorization: Bearer <token>
 ---
 
 ## 🛠️ Code Standards & Cleanliness
+
 - **Modularity:** Backend controllers are strictly separated from business logic (services).
 - **Graceful Shutdowns:** `SIGTERM` and `SIGINT` handlers are implemented to safely close database connections and HTTP servers.
 - **Error Handling:** Centralized error handler middleware ensures clean API responses in case of failures.

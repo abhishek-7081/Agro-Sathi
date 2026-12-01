@@ -1,27 +1,27 @@
-const express = require('express');
-const helmet = require('helmet');
-const cors = require('cors');
-const compression = require('compression');
-const logger = require('./utils/logger');
-const errorHandler = require('./middleware/errorHandler.middleware');
+const express = require("express");
+const helmet = require("helmet");
+const cors = require("cors");
+const compression = require("compression");
+const logger = require("./utils/logger");
+const errorHandler = require("./middleware/errorHandler.middleware");
 
 // Route imports
-const authRoutes = require('./routes/auth.routes');
-const marketRoutes = require('./routes/market.routes');
-const schemesRoutes = require('./routes/schemes.routes');
-const alertRoutes = require('./routes/alert.routes');
-const aiRoutes = require('./routes/ai.routes');
-const searchRoutes = require('./routes/search.routes');
-const userRoutes = require('./routes/user.routes');
-const notificationRoutes = require('./routes/notification.routes');
-const weatherRoutes = require('./routes/weather.routes');
-const cropRoutes = require('./routes/crop.routes');
-const shipmentRoutes = require('./routes/shipment.routes');
-const profitCalculatorRoutes = require('./routes/profit-calculator.routes');
-const forumRoutes = require('./routes/forum.routes');
-const cropTradeRoutes = require('./routes/cropTrade.routes');
-const adminRoutes = require('./routes/admin.routes');
-const plantDiseaseRoutes = require('./routes/plantDisease.routes');
+const authRoutes = require("./routes/auth.routes");
+const marketRoutes = require("./routes/market.routes");
+const schemesRoutes = require("./routes/schemes.routes");
+const alertRoutes = require("./routes/alert.routes");
+const aiRoutes = require("./routes/ai.routes");
+const searchRoutes = require("./routes/search.routes");
+const userRoutes = require("./routes/user.routes");
+const notificationRoutes = require("./routes/notification.routes");
+const weatherRoutes = require("./routes/weather.routes");
+const cropRoutes = require("./routes/crop.routes");
+const shipmentRoutes = require("./routes/shipment.routes");
+const profitCalculatorRoutes = require("./routes/profit-calculator.routes");
+const forumRoutes = require("./routes/forum.routes");
+const cropTradeRoutes = require("./routes/cropTrade.routes");
+const adminRoutes = require("./routes/admin.routes");
+const plantDiseaseRoutes = require("./routes/plantDisease.routes");
 
 const app = express();
 
@@ -31,8 +31,8 @@ app.use(cors());
 app.use(compression());
 
 // Body parser middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -45,12 +45,12 @@ app.use((req, res, next) => {
 });
 
 // Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({ status: 'OK', timestamp: new Date().toISOString() });
+app.get("/health", (req, res) => {
+  res.json({ status: "OK", timestamp: new Date().toISOString() });
 });
 
 // API v1 Routes
-const apiPrefix = '/api/v1';
+const apiPrefix = "/api/v1";
 
 app.use(`${apiPrefix}/auth`, authRoutes);
 app.use(`${apiPrefix}/market`, marketRoutes);
@@ -72,7 +72,7 @@ app.use(`${apiPrefix}/ml`, plantDiseaseRoutes);
 
 // 404 handler
 app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
+  res.status(404).json({ message: "Route not found" });
 });
 
 // Error handling middleware (must be last)

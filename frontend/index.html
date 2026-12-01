@@ -1,52 +1,68 @@
 <!doctype html>
 <html lang="en" class="theme-green light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes, maximum-scale=5.0"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Agro-Sathi" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#15803d" />
 
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes, maximum-scale=5.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Agro-Sathi" />
-  <meta name="format-detection" content="telephone=no" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#15803d" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta
+      name="description"
+      content="Agro-Sathi — Smart Agricultural Intelligence Platform for Farmers"
+    />
+    <meta
+      name="keywords"
+      content="agriculture, farming, smart, marketplace, schemes, crop, plant disease"
+    />
+    <title>Agro-Sathi — Smart Agricultural Intelligence</title>
 
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="description" content="Agro-Sathi — Smart Agricultural Intelligence Platform for Farmers" />
-  <meta name="keywords" content="agriculture, farming, smart, marketplace, schemes, crop, plant disease" />
-  <title>Agro-Sathi — Smart Agricultural Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
-    rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("app-theme");
+          var theme = savedTheme === "dark" ? "dark" : "green";
+          if (savedTheme && savedTheme !== theme) {
+            localStorage.setItem("app-theme", theme);
+          }
+          var root = document.documentElement;
+          root.classList.remove(
+            "theme-green",
+            "theme-sky",
+            "theme-dark",
+            "dark",
+            "light",
+          );
+          root.classList.add(
+            "theme-" + theme,
+            theme === "dark" ? "dark" : "light",
+          );
+          root.dataset.theme = theme;
+          var savedLang = localStorage.getItem("language");
+          if (savedLang) root.lang = savedLang;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
 
-  <script>
-    (function () {
-      try {
-        var savedTheme = localStorage.getItem('app-theme');
-        var theme = savedTheme === 'dark' ? 'dark' : 'green';
-        if (savedTheme && savedTheme !== theme) {
-          localStorage.setItem('app-theme', theme);
-        }
-        var root = document.documentElement;
-        root.classList.remove('theme-green', 'theme-sky', 'theme-dark', 'dark', 'light');
-        root.classList.add('theme-' + theme, theme === 'dark' ? 'dark' : 'light');
-        root.dataset.theme = theme;
-        var savedLang = localStorage.getItem('language');
-        if (savedLang) root.lang = savedLang;
-      } catch (e) {}
-    })();
-  </script>
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
