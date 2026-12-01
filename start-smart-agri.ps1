@@ -80,7 +80,7 @@ $frontend = Start-Process -WindowStyle Hidden -FilePath powershell.exe -Argument
 
 $servicesReady = @(
   Wait-ForUrl -Url 'http://127.0.0.1:8008/health' -TimeoutSeconds 120
-  Wait-ForUrl -Url 'http://127.0.0.1:5000/api/v1/ml/plant-disease/health' -TimeoutSeconds 120
+  Wait-ForUrl -Url 'http://127.0.0.1:5001/api/v1/ml/plant-disease/health' -TimeoutSeconds 120
   Wait-ForUrl -Url 'http://127.0.0.1:3000/prediction' -TimeoutSeconds 60
 )
 
@@ -90,6 +90,6 @@ if ($servicesReady -contains $false) {
 }
 
 Write-Host "ML service: http://127.0.0.1:8008"
-Write-Host "Backend API: http://127.0.0.1:5000"
+Write-Host "Backend API: http://127.0.0.1:5001"
 Write-Host "Frontend: http://127.0.0.1:3000"
 Write-Host "Logs: $logsDir"

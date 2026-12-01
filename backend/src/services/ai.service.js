@@ -54,7 +54,7 @@ async function farmerAIAgent(userId, message, language = 'en') {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({
-        model: 'sarvam-m',
+        model: 'sarvam-105b-conversations',
         messages,
         temperature: 0.7,
         max_tokens: 1024,

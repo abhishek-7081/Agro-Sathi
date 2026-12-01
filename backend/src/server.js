@@ -21,6 +21,16 @@ const server = app.listen(PORT, () => {
   // startMarketPriceService();
 });
 
+server.on('error', (error) => {
+  if (error.code === 'EACCES' || error.code === 'EADDRINUSE') {
+    const reason = error.code === 'EACCES' ? 'permission denied / port reserved' : 'already in use';
+    console.error(`✗ Failed to bind port ${PORT} (${reason}). Update PORT in backend/.env to an available port.`);
+    logger.error({ message: `Failed to bind port ${PORT}: ${error.message}`, code: error.code });
+    process.exit(1);
+  }
+  throw error;
+});
+
 // Graceful shutdown
 process.on('SIGTERM', () => {
   logger.info({ message: 'SIGTERM signal received: closing HTTP server' });

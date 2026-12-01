@@ -19,7 +19,7 @@ if (Test-Path $pidFile) {
   Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
 }
 
-foreach ($port in 3000, 5000, 8008) {
+foreach ($port in 3000, 5000, 5001, 8008) {
   $connections = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue
   $pids = $connections | Select-Object -ExpandProperty OwningProcess -Unique
   foreach ($pid in $pids) {

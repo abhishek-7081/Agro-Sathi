@@ -3,7 +3,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 const mockDatabase = require('./mockDatabase');
 
-const uri = process.env.VITE_MONGODB_URI;
+const uri = process.env.MONGODB_URI || process.env.VITE_MONGODB_URI;
 const dbName = "smart_agri";
 
 let client;
@@ -41,11 +41,10 @@ async function seedDataIfEmpty() {
       // To mimic mockDatabase, we can just let it be empty, or import realMarketPrices from mockDatabase.js
       // Let's just import them here for convenience
       const mockDb = require('./mockDatabase');
-      const tableData = mockDb.from('market_prices').select().execute().then(res => {
-         if(res.data && res.data.length > 0) {
-            db.collection('market_prices').insertMany(res.data);
-         }
-      });
+      const marketRes = await mockDb.from('market_prices').select().execute();
+      if (marketRes.data && marketRes.data.length > 0) {
+        await db.collection('market_prices').insertMany(marketRes.data);
+      }
       console.log('Seeded market_prices');
       
       const schemesRes = await mockDb.from('schemes').select().execute();
