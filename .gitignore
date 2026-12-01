@@ -1,3 +1,7 @@
+__pycache__
+project zip
+project zip.zip
+
 node_modules/
 .vite/
 *.log
