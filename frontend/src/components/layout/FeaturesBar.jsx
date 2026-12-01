@@ -37,9 +37,10 @@ export default function FeaturesBar() {
         <div className="flex items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth">
           <div className="hidden sm:flex items-center gap-2 whitespace-nowrap border-r theme-border pr-4">
             <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
-            <span className="text-[11px] uppercase font-bold tracking-wider theme-subtle">
+            {/* Platform Features */}
+            {/* <span className="text-[11px] uppercase font-bold tracking-wider theme-subtle">
               {t('dashboard.features_title')}
-            </span>
+            </span> */}
           </div>
 
           <div className="flex items-center gap-2 min-w-max">
