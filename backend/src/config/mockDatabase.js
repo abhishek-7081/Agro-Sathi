@@ -4,9 +4,18 @@ const alerts = new Map();
 const schemes = new Map();
 const markets = new Map();
 const shipments = new Map();
+const genericTables = new Map();
 
 let userIdCounter = 1;
 let shipmentIdCounter = 1;
+let genericIdCounter = 1;
+
+function getGenericTable(table) {
+  if (!genericTables.has(table)) {
+    genericTables.set(table, []);
+  }
+  return genericTables.get(table);
+}
 
 // Real Indian Government Schemes
 const realSchemes = [
@@ -245,6 +254,8 @@ const mockDatabase = {
       filters: {},
       iLikeFilters: [],
       gteFilters: [],
+      inFilters: [],
+      orFilters: [],
       orderBy: [],
       limitValue: null,
       offsetValue: null,
@@ -262,7 +273,7 @@ const mockDatabase = {
       } else if (table === 'shipments') {
         return Array.from(shipments.values());
       }
-      return [];
+      return getGenericTable(table);
     };
 
     // Apply all filters
@@ -285,6 +296,28 @@ const mockDatabase = {
       // Apply gte filters
       for (let gte of state.gteFilters) {
         filtered = filtered.filter(item => item[gte.column] >= gte.value);
+      }
+
+      // Apply in filters
+      for (let inFilter of state.inFilters) {
+        filtered = filtered.filter(item => inFilter.values.includes(item[inFilter.column]));
+      }
+
+      // Apply simple or filters (e.g. "title.ilike.%foo%,description.ilike.%foo%")
+      for (let orExpr of state.orFilters) {
+        const clauses = orExpr.split(',').map(s => s.trim()).filter(Boolean);
+        filtered = filtered.filter(item => clauses.some(clause => {
+          const parts = clause.split('.');
+          if (parts.length >= 3 && parts[1] === 'ilike') {
+            const col = parts[0];
+            const val = parts.slice(2).join('.').replace(/%/g, '').toLowerCase();
+            return item[col] && String(item[col]).toLowerCase().includes(val);
+          }
+          if (parts.length >= 3 && parts[1] === 'eq') {
+            return String(item[parts[0]]) === parts.slice(2).join('.');
+          }
+          return false;
+        }));
       }
 
       return filtered;
@@ -357,6 +390,19 @@ const mockDatabase = {
         return this;
       },
 
+      in(column, values) {
+        state.inFilters.push({
+          column,
+          values: Array.isArray(values) ? values : [values]
+        });
+        return this;
+      },
+
+      or(expression) {
+        if (expression) state.orFilters.push(expression);
+        return this;
+      },
+
       single() {
         const self = this;
         const result = {
@@ -417,200 +463,189 @@ const mockDatabase = {
       },
 
       insert(records) {
+        const recordList = Array.isArray(records) ? records : [records];
+        const runInsert = () => {
+          const now = new Date().toISOString();
+          const insertedRecords = [];
+          for (const record of recordList) {
+            if (table === 'shipments') {
+              const newRecord = { id: record.id || String(shipmentIdCounter++), ...record };
+              shipments.set(newRecord.id || newRecord.shipment_id, newRecord);
+              insertedRecords.push(newRecord);
+            } else if (table === 'users') {
+              const id = String(userIdCounter++);
+              const newUser = { id, created_at: now, updated_at: now, ...record };
+              users.set(id, newUser);
+              if (newUser.phone) users.set(newUser.phone, newUser);
+              insertedRecords.push(newUser);
+            } else {
+              const list = getGenericTable(table);
+              const newRecord = {
+                id: record.id || String(genericIdCounter++),
+                created_at: now,
+                updated_at: now,
+                ...record
+              };
+              list.push(newRecord);
+              insertedRecords.push(newRecord);
+            }
+          }
+          return insertedRecords;
+        };
+
+        let cachedInserted = null;
+        const ensureInserted = () => {
+          if (!cachedInserted) cachedInserted = runInsert();
+          return cachedInserted;
+        };
+
+        const resultBuilder = {
+          then(onFulfilled, onRejected) {
+            return Promise.resolve()
+              .then(() => ({ data: ensureInserted(), error: null }))
+              .catch((error) => ({ data: null, error }))
+              .then(onFulfilled, onRejected);
+          },
+          async single() {
+            try {
+              const inserted = ensureInserted();
+              return { data: inserted[0] || null, error: null };
+            } catch (error) {
+              return { data: null, error };
+            }
+          },
+          async() {
+            return Promise.resolve({ data: ensureInserted(), error: null });
+          }
+        };
+
         return {
           select() {
-            const resultBuilder = {
-              // Thenable — resolves with inserted data array
-              then(onFulfilled, onRejected) {
-                const promise = Promise.resolve().then(() => {
-                  try {
-                    const insertedRecords = [];
-                    for (const record of records) {
-                      if (table === 'shipments') {
-                        const newRecord = { ...record };
-                        shipments.set(newRecord.id || newRecord.shipment_id, newRecord);
-                        insertedRecords.push(newRecord);
-                      } else if (table === 'users') {
-                        const id = String(userIdCounter++);
-                        const newUser = {
-                          id,
-                          created_at: new Date().toISOString(),
-                          updated_at: new Date().toISOString(),
-                          ...record
-                        };
-                        users.set(id, newUser);
-                        if (newUser.phone) users.set(newUser.phone, newUser);
-                        insertedRecords.push(newUser);
-                      }
-                    }
-                    return { data: insertedRecords, error: null };
-                  } catch (error) {
-                    return { data: null, error };
-                  }
-                });
-                return promise.then(onFulfilled, onRejected);
-              },
-              async single() {
-                try {
-                  const record = records[0];
-                  if (table === 'shipments') {
-                    const newRecord = { ...record };
-                    shipments.set(newRecord.id || newRecord.shipment_id, newRecord);
-                    return { data: newRecord, error: null };
-                  } else if (table === 'users') {
-                    const id = String(userIdCounter++);
-                    const newUser = {
-                      id,
-                      created_at: new Date().toISOString(),
-                      updated_at: new Date().toISOString(),
-                      ...record
-                    };
-                    users.set(id, newUser);
-                    if (newUser.phone) users.set(newUser.phone, newUser);
-                    return { data: newUser, error: null };
-                  }
-                  return { data: null, error: new Error('Unknown table') };
-                } catch (error) {
-                  return { data: null, error };
-                }
-              },
-              async() {
-                const insertedRecords = [];
-                for (const record of records) {
-                  if (table === 'shipments') {
-                    const newRecord = { ...record };
-                    shipments.set(newRecord.id || newRecord.shipment_id, newRecord);
-                    insertedRecords.push(newRecord);
-                  } else if (table === 'users') {
-                    const id = String(userIdCounter++);
-                    const newUser = {
-                      id,
-                      created_at: new Date().toISOString(),
-                      updated_at: new Date().toISOString(),
-                      ...record
-                    };
-                    users.set(id, newUser);
-                    if (newUser.phone) users.set(newUser.phone, newUser);
-                    insertedRecords.push(newUser);
-                  }
-                }
-                return { data: insertedRecords, error: null };
-              }
-            };
             return resultBuilder;
+          },
+          then(onFulfilled, onRejected) {
+            return resultBuilder.then(onFulfilled, onRejected);
           }
         };
       },
 
       update(updates) {
-        return {
+        const matchFilters = {};
+        const runUpdate = () => {
+          const matchesAll = (item) => Object.entries(matchFilters).every(([k, v]) => item[k] === v);
+          if (table === 'shipments') {
+            const updatedRecords = [];
+            for (const record of Array.from(shipments.values()).filter(matchesAll)) {
+              const updatedRecord = { ...record, ...updates };
+              shipments.set(updatedRecord.id || updatedRecord.shipment_id, updatedRecord);
+              updatedRecords.push(updatedRecord);
+            }
+            return updatedRecords;
+          }
+          if (table === 'users') {
+            const updatedRecords = [];
+            for (const user of Array.from(users.values()).filter((u) => typeof u.id === 'string' && u.id.length < 10 && matchesAll(u))) {
+              const updated = { ...user, ...updates, updated_at: new Date().toISOString() };
+              users.set(user.id, updated);
+              if (updated.phone) users.set(updated.phone, updated);
+              updatedRecords.push(updated);
+            }
+            return updatedRecords;
+          }
+          const list = getGenericTable(table);
+          const updatedRecords = [];
+          for (let i = 0; i < list.length; i++) {
+            if (matchesAll(list[i])) {
+              list[i] = { ...list[i], ...updates, updated_at: new Date().toISOString() };
+              updatedRecords.push(list[i]);
+            }
+          }
+          return updatedRecords;
+        };
+
+        let cachedUpdated = null;
+        const ensureUpdated = () => {
+          if (!cachedUpdated) cachedUpdated = runUpdate();
+          return cachedUpdated;
+        };
+
+        const chain = {
           eq(column, value) {
-            state.filters[column] = value;
+            matchFilters[column] = value;
+            return chain;
+          },
+          select() {
             return {
-              select() {
-                const resultBuilder = {
-                  then(onFulfilled, onRejected) {
-                    const promise = Promise.resolve().then(() => {
-                      if (table === 'shipments') {
-                        const allShipments = Array.from(shipments.values());
-                        const matching = allShipments.filter(s => s[column] === value);
-                        const updatedRecords = [];
-                        for (const record of matching) {
-                          const updatedRecord = { ...record, ...updates };
-                          shipments.set(updatedRecord.id || updatedRecord.shipment_id, updatedRecord);
-                          updatedRecords.push(updatedRecord);
-                        }
-                        return { data: updatedRecords, error: null };
-                      } else if (table === 'users') {
-                        const user = users.get(value);
-                        if (!user) return { data: null, error: new Error('User not found') };
-                        const updated = { ...user, ...updates, updated_at: new Date().toISOString() };
-                        users.set(value, updated);
-                        if (updated.phone) users.set(updated.phone, updated);
-                        return { data: [updated], error: null };
-                      }
-                      return { data: [], error: null };
-                    });
-                    return promise.then(onFulfilled, onRejected);
-                  },
-                  async single() {
-                    if (table === 'users') {
-                      const user = users.get(value);
-                      if (!user) return { data: null, error: new Error('User not found') };
-                      const updated = { ...user, ...updates, updated_at: new Date().toISOString() };
-                      users.set(value, updated);
-                      if (updated.phone) users.set(updated.phone, updated);
-                      return { data: updated, error: null };
-                    } else if (table === 'shipments') {
-                      const allShipments = Array.from(shipments.values());
-                      const record = allShipments.find(s => s[column] === value);
-                      if (!record) return { data: null, error: new Error('Shipment not found') };
-                      const updatedRecord = { ...record, ...updates };
-                      shipments.set(updatedRecord.id || updatedRecord.shipment_id, updatedRecord);
-                      return { data: updatedRecord, error: null };
-                    }
-                    return { data: null, error: new Error('Not found') };
-                  }
-                };
-                return resultBuilder;
-              },
               then(onFulfilled, onRejected) {
-                const promise = Promise.resolve().then(() => {
-                  if (table === 'shipments') {
-                    const allShipments = Array.from(shipments.values());
-                    const matching = allShipments.filter(s => s[column] === value);
-                    for (const record of matching) {
-                      const updatedRecord = { ...record, ...updates };
-                      shipments.set(updatedRecord.id || updatedRecord.shipment_id, updatedRecord);
-                    }
-                    return { data: null, error: null };
-                  }
-                  return { data: null, error: null };
-                });
-                return promise.then(onFulfilled, onRejected);
+                return Promise.resolve()
+                  .then(() => ({ data: ensureUpdated(), error: null }))
+                  .catch((error) => ({ data: null, error }))
+                  .then(onFulfilled, onRejected);
+              },
+              async single() {
+                try {
+                  const updated = ensureUpdated();
+                  if (!updated.length) return { data: null, error: new Error('Not found') };
+                  return { data: updated[0], error: null };
+                } catch (error) {
+                  return { data: null, error };
+                }
               }
             };
+          },
+          then(onFulfilled, onRejected) {
+            return Promise.resolve()
+              .then(() => {
+                ensureUpdated();
+                return { data: null, error: null };
+              })
+              .catch((error) => ({ data: null, error }))
+              .then(onFulfilled, onRejected);
           }
         };
+        return chain;
       },
 
       delete() {
-        return {
-          eq(column, value) {
-            return {
-              then(onFulfilled, onRejected) {
-                const promise = Promise.resolve().then(() => {
-                  if (table === 'users') {
-                    users.delete(value);
-                  } else if (table === 'shipments') {
-                    // Find and delete by matching column value
-                    const allShipments = Array.from(shipments.entries());
-                    for (const [key, record] of allShipments) {
-                      if (record[column] === value) {
-                        shipments.delete(key);
-                      }
-                    }
-                  }
-                  return { data: null, error: null };
-                });
-                return promise.then(onFulfilled, onRejected);
-              },
-              async() {
-                if (table === 'users') {
-                  users.delete(value);
-                } else if (table === 'shipments') {
-                  const allShipments = Array.from(shipments.entries());
-                  for (const [key, record] of allShipments) {
-                    if (record[column] === value) {
-                      shipments.delete(key);
-                    }
-                  }
-                }
-                return { data: null, error: null };
-              }
-            };
+        const matchFilters = {};
+        const runDelete = () => {
+          const matchesAll = (item) => Object.entries(matchFilters).every(([k, v]) => item[k] === v);
+          if (table === 'users') {
+            for (const [key, user] of Array.from(users.entries())) {
+              if (matchesAll(user)) users.delete(key);
+            }
+          } else if (table === 'shipments') {
+            for (const [key, record] of Array.from(shipments.entries())) {
+              if (matchesAll(record)) shipments.delete(key);
+            }
+          } else {
+            const list = getGenericTable(table);
+            for (let i = list.length - 1; i >= 0; i--) {
+              if (matchesAll(list[i])) list.splice(i, 1);
+            }
           }
         };
+
+        const chain = {
+          eq(column, value) {
+            matchFilters[column] = value;
+            return chain;
+          },
+          then(onFulfilled, onRejected) {
+            return Promise.resolve()
+              .then(() => {
+                runDelete();
+                return { data: null, error: null };
+              })
+              .catch((error) => ({ data: null, error }))
+              .then(onFulfilled, onRejected);
+          },
+          async() {
+            runDelete();
+            return Promise.resolve({ data: null, error: null });
+          }
+        };
+        return chain;
       }
     };
   }

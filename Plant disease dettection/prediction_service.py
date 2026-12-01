@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,8 +12,8 @@ import tensorflow as tf
 from plant_disease_utils import DEFAULT_METADATA_PATH, DEFAULT_MODEL_PATH, decode_and_resize_image, load_metadata, prediction_payload
 
 
-HOST = "https://agro-sathi.onrender.com"
-PORT = 8008
+HOST = os.environ.get("PLANT_DISEASE_HOST", "127.0.0.1")
+PORT = int(os.environ.get("PLANT_DISEASE_PORT", "8008"))
 
 metadata = load_metadata(DEFAULT_METADATA_PATH)
 class_names = list(metadata["classNames"])

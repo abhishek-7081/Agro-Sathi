@@ -1,32 +1,37 @@
 const { MongoClient, ObjectId } = require('mongodb');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+const mockDatabase = require('./mockDatabase');
 
 const uri = process.env.VITE_MONGODB_URI;
 const dbName = "smart_agri";
 
 let client;
 let db;
+let mongoUnavailable = !uri;
 
 async function connectToMongo() {
   if (!uri) {
-    console.error('⚠ Failed to connect to MongoDB: VITE_MONGODB_URI is not defined in environment variables.');
+    console.warn('⚠ VITE_MONGODB_URI is not set. Using in-memory mockDatabase fallback.');
+    mongoUnavailable = true;
     return;
   }
   try {
     client = new MongoClient(uri);
     await client.connect();
     db = client.db(dbName);
+    mongoUnavailable = false;
     console.log('✓ Connected to MongoDB database successfully');
     
     // Auto-seed data if empty
     await seedDataIfEmpty();
   } catch (error) {
-    console.error('⚠ Failed to connect to MongoDB:', error);
+    mongoUnavailable = true;
+    console.warn('⚠ Failed to connect to MongoDB. Falling back to in-memory mockDatabase:', error.message);
   }
 }
 
-connectToMongo();
+const connectPromise = connectToMongo();
 
 async function seedDataIfEmpty() {
   try {
@@ -54,9 +59,13 @@ async function seedDataIfEmpty() {
   }
 }
 
-// Convert Supabase queries to MongoDB queries
+// Convert Supabase queries to MongoDB queries (with in-memory mockDatabase fallback)
 const mongoDatabase = {
   from(table) {
+    if (mongoUnavailable || !db) {
+      return mockDatabase.from(table);
+    }
+
     let state = {
       table,
       match: {},
