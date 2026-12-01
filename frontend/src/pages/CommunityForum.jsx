@@ -124,7 +124,10 @@ export default function CommunityForum() {
   };
 
   const formatDate = (date) => {
-    return new Date(date).toLocaleDateString(language === 'en' ? 'en-IN' : language, {
+    if (!date) return 'Recently';
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return 'Recently';
+    return parsed.toLocaleDateString(language === 'en' ? 'en-IN' : language, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
