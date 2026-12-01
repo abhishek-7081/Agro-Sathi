@@ -16,6 +16,8 @@ export async function fetchTranslation(text, targetLang, sourceLang = 'en-IN') {
       hi: 'hi-IN',
       pa: 'pa-IN',
       ta: 'ta-IN',
+      te: 'te-IN',
+      mr: 'mr-IN',
     };
     
     const mappedTarget = langMap[targetLang] || targetLang;

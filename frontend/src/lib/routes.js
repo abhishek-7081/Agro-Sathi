@@ -36,3 +36,13 @@ export const PRIMARY_NAV_ROUTES = [
   { to: ROUTES.trends, labelKey: 'nav.trends' },
   { to: ROUTES.weather, labelKey: 'nav.weather' },
 ];
+
+export const TOOL_NAV_ROUTES = [
+  { to: ROUTES.prediction, labelKey: 'nav.prediction' },
+  { to: ROUTES.calendar, labelKey: 'nav.crop_calendar' },
+  { to: ROUTES.cropMarket, labelKey: 'nav.crop_market' },
+  { to: ROUTES.shipments, labelKey: 'nav.shipments' },
+  { to: ROUTES.calculator, labelKey: 'nav.calculator' },
+  { to: ROUTES.forum, labelKey: 'nav.forum' },
+  { to: ROUTES.alerts, labelKey: 'nav.alerts' },
+];

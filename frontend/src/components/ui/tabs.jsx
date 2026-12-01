@@ -12,7 +12,7 @@ export function Tabs({ defaultValue, children, className = '' }) {
 }
 
 export function TabsList({ children, className = '' }) {
-  return <div className={`flex border-b ${className}`}>{children}</div>;
+  return <div className={`flex border-b theme-border ${className}`}>{children}</div>;
 }
 
 export function TabsTrigger({ value, children, className = '' }) {
@@ -23,8 +23,8 @@ export function TabsTrigger({ value, children, className = '' }) {
       type="button"
       onClick={() => ctx?.setActiveTab?.(value)}
       data-state={isActive ? 'active' : 'inactive'}
-      className={`px-4 py-2 font-medium transition-colors ${
-        isActive ? 'bg-primary-600 text-white shadow-sm' : 'theme-subtle'
+      className={`px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 ${
+        isActive ? 'theme-toggle-active' : 'theme-toggle-inactive'
       } ${className}`}
     >
       {children}

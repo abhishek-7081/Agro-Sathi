@@ -1,95 +1,72 @@
-import React, { useState, useEffect } from 'react';
 import { FileText, MapPin, Truck, CheckCircle, Clock } from 'lucide-react';
-
-/**
- * ShipmentTimeline Component
- * Displays a visual timeline of shipment status updates
- * Shows: Created -> Picked Up -> In Transit -> Delivered
- */
+import { useTranslation } from '../../hooks/useTranslation';
 
 const ShipmentTimeline = ({ timeline, shipmentId }) => {
+  const { t } = useTranslation();
+
   if (!timeline || timeline.length === 0) {
     return (
-      <div className="bg-gray-50 p-6 rounded-lg">
-        <p className="text-gray-500">No tracking information available yet</p>
+      <div className="theme-panel p-6 rounded-2xl text-center">
+        <p className="theme-subtle text-sm">{t('shipments.no_timeline')}</p>
       </div>
     );
   }
 
-  // Map status to icons
   const getStatusIcon = (status) => {
     switch (status) {
       case 'created':
-        return <FileText className="w-6 h-6" />;
+        return <FileText className="w-5 h-5" />;
       case 'picked_up':
-        return <Truck className="w-6 h-6" />;
+        return <Truck className="w-5 h-5" />;
       case 'in_transit':
-        return <MapPin className="w-6 h-6" />;
+        return <MapPin className="w-5 h-5" />;
       case 'delivered':
-        return <CheckCircle className="w-6 h-6" />;
+        return <CheckCircle className="w-5 h-5" />;
       default:
-        return <Clock className="w-6 h-6" />;
+        return <Clock className="w-5 h-5" />;
     }
   };
 
   return (
-    <div className="space-y-8">
+    <div className="agri-card p-6 space-y-6">
       <div>
-        <h3 className="text-lg font-bold mb-6">Shipment Tracking Timeline</h3>
-        <p className="text-sm text-gray-600 mb-6">ID: {shipmentId}</p>
+        <h3 className="font-heading text-lg font-bold theme-heading">
+          {t('shipments.timeline_title')}
+        </h3>
+        <p className="text-xs theme-subtle mt-0.5">ID: {shipmentId}</p>
       </div>
 
-      <div className="relative">
-        {/* Vertical line */}
-        <div className="absolute left-6 top-0 bottom-0 w-1 bg-gradient-to-b from-green-500 to-blue-500" />
+      <div className="relative space-y-6">
+        <div className="absolute left-5 top-2 bottom-2 w-0.5 bg-primary-500/30" />
 
-        {/* Timeline items */}
-        <div className="space-y-8">
-          {timeline.map((event, index) => (
-            <div key={index} className="relative pl-20">
-              {/* Icon circle */}
-              <div className="absolute -left-3 top-0 w-16 h-16 bg-white border-4 border-green-500 rounded-full flex items-center justify-center text-green-600 shadow-md">
-                {getStatusIcon(event.status)}
-              </div>
-
-              {/* Event details */}
-              <div className="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-semibold text-gray-800 capitalize">
-                      {event.status.replace('_', ' ')}
-                    </h4>
-                    <p className="text-gray-600 text-sm mt-1">{event.description}</p>
-                    {event.details && (
-                      <p className="text-gray-500 text-xs mt-2">{event.details}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Timestamp */}
-                <div className="text-xs text-gray-500 mt-3">
-                  {new Date(event.timestamp).toLocaleString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </div>
-
-                {/* Location info if available */}
-                {event.location && (
-                  <div className="mt-3 p-2 bg-blue-50 rounded text-xs text-blue-700">
-                    <MapPin className="w-3 h-3 inline mr-1" />
-                    Lat: {event.location.latitude?.toFixed(4)}, Lng:{' '}
-                    {event.location.longitude?.toFixed(4)}
-                    {event.location.address && ` - ${event.location.address}`}
-                  </div>
-                )}
-              </div>
+        {timeline.map((event, index) => (
+          <div key={index} className="relative pl-14">
+            <div className="absolute left-0 top-0 w-10 h-10 theme-surface-strong rounded-full flex items-center justify-center theme-brand-text border-2 border-primary-500">
+              {getStatusIcon(event.status)}
             </div>
-          ))}
-        </div>
+
+            <div className="theme-panel-muted p-4 rounded-2xl">
+              <h4 className="font-semibold theme-heading text-sm">
+                {t(`shipments.status_labels.${event.status}`, event.status.replace('_', ' '))}
+              </h4>
+              <p className="theme-body text-xs sm:text-sm mt-1">{event.description}</p>
+              {event.details && <p className="theme-subtle text-xs mt-1.5">{event.details}</p>}
+
+              <div className="text-[11px] theme-subtle mt-2.5">
+                {new Date(event.timestamp).toLocaleString()}
+              </div>
+
+              {event.location && (
+                <div className="mt-2.5 p-2 status-info rounded-xl text-xs">
+                  <MapPin className="w-3 h-3 inline mr-1" />
+                  Lat: {event.location.latitude?.toFixed(4)}, Lng:{' '}
+                  {event.location.longitude?.toFixed(4)}
+                  {event.location.address && ` - ${event.location.address}`}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

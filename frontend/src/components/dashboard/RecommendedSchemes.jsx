@@ -1,25 +1,30 @@
 import { useEffect, useState } from 'react';
 import { getSchemes } from '../../services/schemes.service';
 import SchemeCard from '../schemes/SchemeCard';
+import { useTranslation } from '../../hooks/useTranslation';
 
-export default function RecommendedSchemes({ state, crops }) {
+export default function RecommendedSchemes({ state }) {
+  const { t } = useTranslation();
   const [schemes, setSchemes] = useState([]);
 
   useEffect(() => {
-    async function fetch() {
+    async function fetchSchemes() {
       try {
         const response = await getSchemes({ state, limit: 2 });
-        setSchemes(Array.isArray(response) ? response : (response.schemes || []));
+        const list = Array.isArray(response)
+          ? response
+          : response?.data || response?.schemes || [];
+        setSchemes(list.slice(0, 2));
       } catch (error) {
         console.error('Error fetching schemes:', error);
         setSchemes([]);
       }
     }
-    fetch();
+    fetchSchemes();
   }, [state]);
 
   if (schemes.length === 0) {
-    return <p className="text-gray-500">No schemes found for your profile</p>;
+    return <p className="theme-subtle text-sm">{t('dashboard.no_schemes')}</p>;
   }
 
   return (

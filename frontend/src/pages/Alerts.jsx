@@ -5,8 +5,10 @@ import CreateAlert from '../components/alerts/CreateAlert';
 import { getUserAlerts, deleteAlert } from '../services/alert.service';
 import Loader from '../components/ui/loader';
 import { Bell, Plus, AlertCircle } from 'lucide-react';
+import { useTranslation } from '../hooks/useTranslation';
 
 export default function Alerts() {
+  const { t } = useTranslation();
   const [alerts, setAlerts] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -18,7 +20,7 @@ export default function Alerts() {
   const loadAlerts = async () => {
     try {
       const data = await getUserAlerts();
-      const alertsData = Array.isArray(data) ? data : (data.alerts || []);
+      const alertsData = Array.isArray(data) ? data : data?.alerts || [];
       setAlerts(alertsData);
     } catch (error) {
       console.error('Error loading alerts:', error);
@@ -38,89 +40,89 @@ export default function Alerts() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-orange-50 py-8">
-      <div className="container mx-auto p-4">
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8 animate-fade-in-up">
+    <div className="py-8 md:py-10 animate-fade-in">
+      <div className="container mx-auto px-4 max-w-7xl space-y-8">
+        <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 animate-fade-in-up">
           <div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-red-600 via-orange-600 to-amber-600 bg-clip-text text-transparent">
-              🚨 Price Alerts
+            <h1 className="font-heading text-3xl md:text-4xl font-bold theme-heading">
+              {t('alerts.title')}
             </h1>
-            <p className="text-gray-600 text-lg">Manage and monitor your price change alerts</p>
+            <p className="theme-subtle text-sm sm:text-base mt-1">{t('alerts.subtitle')}</p>
           </div>
-          
-          <Button 
-            onClick={() => setShowCreate(true)} 
-            className="bg-gradient-to-r from-red-500 to-orange-600 text-white px-8 py-3 rounded-lg font-bold hover:shadow-lg hover:scale-105 transition-all duration-300 flex items-center gap-2 w-fit shadow-md"
-          >
-            <Plus size={20} />
-            Create Alert
-          </Button>
-        </div>
 
-        {/* Create Alert Modal */}
+          <Button onClick={() => setShowCreate(true)} className="w-fit rounded-full px-6">
+            <Plus size={18} />
+            <span>{t('alerts.create_alert')}</span>
+          </Button>
+        </header>
+
         {showCreate && (
-          <div className="mb-8 animate-fade-in">
-            <CreateAlert onClose={() => setShowCreate(false)} onSuccess={loadAlerts} />
-          </div>
+          <CreateAlert onClose={() => setShowCreate(false)} onSuccess={loadAlerts} />
         )}
 
-        {/* Loading State */}
         {loading ? (
           <div className="flex justify-center items-center py-20">
             <Loader />
           </div>
+        ) : alerts.length === 0 ? (
+          <div className="theme-panel flex flex-col items-center justify-center py-16 px-4 rounded-3xl border-dashed text-center animate-fade-in">
+            <div className="p-4 rounded-2xl theme-brand-chip mb-4">
+              <Bell size={40} />
+            </div>
+            <p className="font-heading text-xl font-bold theme-heading mb-2">
+              {t('alerts.no_alerts_yet')}
+            </p>
+            <p className="theme-subtle text-sm mb-6 max-w-md">
+              {t('alerts.create_first_alert_desc')}
+            </p>
+            <Button onClick={() => setShowCreate(true)} className="rounded-full px-6">
+              <Plus size={17} />
+              <span>{t('alerts.create_first_alert')}</span>
+            </Button>
+          </div>
         ) : (
           <>
-            {/* Empty State */}
-            {alerts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 rounded-2xl bg-white border-2 border-dashed border-red-200 shadow-sm animate-fade-in">
-                <Bell size={64} className="text-red-300 mb-4 opacity-50" />
-                <p className="text-2xl font-bold text-gray-700 mb-2">No Price Alerts Yet</p>
-                <p className="text-gray-600 mb-6 text-center max-w-md">Create your first price alert to monitor commodity prices and get notified instantly about trends.</p>
-                <Button 
-                  onClick={() => setShowCreate(true)} 
-                  className="bg-gradient-to-r from-red-500 to-orange-600 text-white px-6 py-2 rounded-lg font-semibold hover:shadow-lg transition-all duration-300 flex items-center gap-2"
-                >
-                  <Plus size={18} />
-                  Create First Alert
-                </Button>
+            <div className="agri-card p-5 flex flex-wrap items-center gap-6 sm:gap-10 animate-fade-in">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 theme-brand-chip rounded-xl">
+                  <AlertCircle size={22} />
+                </div>
+                <div>
+                  <p className="text-[11px] theme-subtle uppercase font-bold tracking-wider">
+                    {t('alerts.active')}
+                  </p>
+                  <p className="text-2xl font-bold theme-brand-text">{alerts.length}</p>
+                </div>
               </div>
-            ) : (
-              <>
-                {/* Stats Bar */}
-                <div className="mb-8 p-6 rounded-xl bg-white shadow-sm border border-red-100 flex items-center gap-8 animate-fade-in">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-50 rounded-lg">
-                        <AlertCircle size={24} className="text-red-600" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500 uppercase font-bold tracking-wider">Active</p>
-                        <p className="text-xl font-bold text-red-600">{alerts.length}</p>
-                      </div>
-                    </div>
-                    <div className="w-px h-10 bg-gray-100"></div>
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-orange-50 rounded-lg">
-                        <Bell size={24} className="text-orange-600" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500 uppercase font-bold tracking-wider">Triggered</p>
-                        <p className="text-xl font-bold text-orange-600">{alerts.filter(a => a.triggered).length}</p>
-                      </div>
-                    </div>
-                </div>
 
-                {/* Alerts Grid */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {alerts.map((alert, index) => (
-                    <div key={alert.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
-                      <AlertCard alert={alert} onDelete={handleDelete} />
-                    </div>
-                  ))}
+              <div className="hidden sm:block w-px h-10 theme-border border-r" />
+
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 status-warning rounded-xl">
+                  <Bell size={22} />
                 </div>
-              </>
-            )}
+                <div>
+                  <p className="text-[11px] theme-subtle uppercase font-bold tracking-wider">
+                    {t('alerts.triggered')}
+                  </p>
+                  <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                    {alerts.filter((a) => a.triggered).length}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {alerts.map((alert, index) => (
+                <div
+                  key={alert.id}
+                  className="animate-fade-in-up"
+                  style={{ animationDelay: `${index * 0.05}s`, animationFillMode: 'both' }}
+                >
+                  <AlertCard alert={alert} onDelete={handleDelete} />
+                </div>
+              ))}
+            </div>
           </>
         )}
       </div>

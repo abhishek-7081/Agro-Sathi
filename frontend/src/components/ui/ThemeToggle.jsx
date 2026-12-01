@@ -1,35 +1,40 @@
-import React, { useContext } from 'react';
-import { Moon, Leaf, Waves } from 'lucide-react';
-import { ThemeContext } from '../../context/ThemeContext';
+import { Leaf, Moon } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { useTranslation } from '../../hooks/useTranslation';
 
 const ThemeToggle = () => {
-  const { theme, setTheme, themes } = useContext(ThemeContext);
+  const { theme, setTheme, themes } = useTheme();
+  const { t } = useTranslation();
 
   const iconMap = {
     green: Leaf,
-    sky: Waves,
     dark: Moon,
   };
 
   return (
-    <div className="theme-toggle-shell inline-flex items-center gap-1 rounded-full border theme-border p-1.5 theme-panel">
+    <div
+      className="theme-panel inline-flex items-center gap-1 rounded-full p-1"
+      role="group"
+      aria-label={t('theme.label')}
+    >
       {themes.map((option) => {
         const Icon = iconMap[option.id] || Leaf;
         const active = option.id === theme;
+        const label = t(option.labelKey, option.defaultLabel);
 
         return (
           <button
             key={option.id}
             type="button"
             onClick={() => setTheme(option.id)}
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-black uppercase tracking-[0.18em] transition-all duration-300 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
               active ? 'theme-toggle-active' : 'theme-toggle-inactive'
             }`}
             aria-pressed={active}
-            title={option.label}
+            title={option.id === 'dark' ? t('theme.switch_to_dark') : t('theme.switch_to_green')}
           >
             <Icon size={14} />
-            <span className="hidden xl:inline">{option.label}</span>
+            <span className="hidden 2xl:inline">{label}</span>
           </button>
         );
       })}

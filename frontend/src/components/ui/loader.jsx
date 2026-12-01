@@ -1,26 +1,26 @@
 import { Wheat } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
-export default function Loader() {
+export default function Loader({ label }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col items-center justify-center py-12">
-      <div className="relative w-16 h-16 flex items-center justify-center">
+      <div className="relative w-14 h-14 flex items-center justify-center">
         <div
-          className="absolute inset-0 rounded-full border-4 border-primary-200 border-t-primary-600 animate-spin"
-          aria-hidden
+          className="absolute inset-0 rounded-full border-4 border-primary-200/50 dark:border-primary-900 border-t-primary-600 animate-spin"
+          aria-hidden="true"
         />
         <Wheat
-          size={28}
-          className="text-primary-600 animate-wheat-spin relative z-10"
-          strokeWidth={2.5}
+          size={24}
+          className="theme-brand-text animate-wheat-spin relative z-10"
+          strokeWidth={2.2}
         />
       </div>
-      <div className="mt-6 flex items-center gap-1">
-        <span className="text-soil font-semibold">Loading</span>
-        <span className="animate-typing-dot text-primary-600">.</span>
-        <span className="animate-typing-dot animation-delay-200 text-primary-600">.</span>
-        <span className="animate-typing-dot animation-delay-400 text-primary-600">.</span>
+      <div className="mt-5 flex items-center gap-1">
+        <span className="theme-heading font-semibold text-sm">{label || t('common.loading')}</span>
       </div>
-      <p className="mt-3 text-sm text-soil-light">Please wait...</p>
+      <p className="mt-1.5 text-xs theme-subtle">{t('common.please_wait')}</p>
     </div>
   );
 }

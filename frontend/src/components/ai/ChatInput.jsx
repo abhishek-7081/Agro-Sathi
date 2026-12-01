@@ -35,20 +35,19 @@ export default function ChatInput({ onSend, onVoiceSend, disabled }) {
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = () => {
-          const base64String = reader.result.split(',')[1];
-          if (onVoiceSend) {
+          const base64String = reader.result?.split(',')[1];
+          if (onVoiceSend && base64String) {
             onVoiceSend(base64String, 'webm');
           }
         };
-        // Stop all tracks
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
       };
 
       mediaRecorder.start();
       setIsRecording(true);
     } catch (err) {
       console.error('Microphone access denied or error:', err);
-      alert('Could not access microphone. Please check permissions.');
+      alert(t('ai_chat.mic_error'));
     }
   };
 
@@ -60,37 +59,40 @@ export default function ChatInput({ onSend, onVoiceSend, disabled }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex gap-2.5 items-center">
       <input
         type="text"
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder={isRecording ? 'Recording audio...' : (t('ai_chat.placeholder') || 'Type your message...')}
+        placeholder={isRecording ? t('ai_chat.recording_audio') : t('ai_chat.placeholder')}
         disabled={isRecording || disabled}
-        className={`flex-1 form-input-agri rounded-agri-lg px-4 py-3 border-primary-100 focus:ring-primary-500/20 bg-white/90 ${isRecording ? 'bg-red-50 text-red-500 placeholder-red-400' : ''}`}
+        className={`theme-input flex-1 py-3 ${
+          isRecording ? 'border-red-400 text-red-500' : ''
+        }`}
       />
-      
+
       <button
         type="button"
         onClick={isRecording ? stopRecording : startRecording}
         disabled={disabled}
-        className={`p-3 rounded-agri-lg shadow-agri hover:shadow-agri-lg transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${
-          isRecording 
-            ? 'bg-red-500 text-white animate-pulse' 
-            : 'bg-white text-primary-600 border border-primary-100'
+        aria-label={isRecording ? t('dashboard.voice.stop_and_send') : t('dashboard.voice.tap_to_speak')}
+        className={`p-3 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
+          isRecording
+            ? 'bg-red-500 text-white animate-pulse shadow-md'
+            : 'theme-button-secondary'
         }`}
       >
-        {isRecording ? <Square size={20} fill="currentColor" /> : <Mic size={20} />}
+        {isRecording ? <Square size={19} fill="currentColor" /> : <Mic size={19} />}
       </button>
 
       <button
         type="submit"
         disabled={disabled || (!input.trim() && !isRecording)}
-        className="p-3 rounded-agri-lg bg-gradient-to-r from-primary-700 to-primary-600 text-white shadow-agri hover:shadow-agri-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+        aria-label={t('ai_chat.send')}
+        className="theme-button p-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <Send size={20} />
+        <Send size={19} />
       </button>
     </form>
   );
 }
-

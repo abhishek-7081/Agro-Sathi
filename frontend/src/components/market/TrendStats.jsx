@@ -1,60 +1,61 @@
 import { DollarSign, BarChart3, TrendingUp, TrendingDown, ArrowRightLeft } from 'lucide-react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export default function TrendStats({ trend }) {
+  const { t } = useTranslation();
   const isUp = trend.trend === 'up';
 
   const stats = [
-    { 
-      label: 'Current Price', 
-      value: `₹${trend.latest_price}`, 
-      icon: DollarSign, 
-      color: 'bg-emerald-50 text-emerald-600',
-      glow: 'shadow-emerald-100'
+    {
+      label: t('market_trends.stats_current_price'),
+      value: `₹${trend.latest_price}`,
+      icon: DollarSign,
+      pillClass: 'theme-brand-chip',
+      valueClass: 'theme-brand-text',
     },
-    { 
-      label: 'Average Price', 
-      value: `₹${trend.average_price}`, 
-      icon: BarChart3, 
-      color: 'bg-blue-50 text-blue-600',
-      glow: 'shadow-blue-100'
+    {
+      label: t('market_trends.stats_average_price'),
+      value: `₹${trend.average_price}`,
+      icon: BarChart3,
+      pillClass: 'status-info',
+      valueClass: 'theme-heading',
     },
-    { 
-      label: 'Price Change', 
-      value: `${isUp ? '+' : ''}${trend.percentChange}%`, 
-      icon: isUp ? TrendingUp : TrendingDown, 
-      color: isUp ? 'bg-green-50 text-green-600' : 'bg-rose-50 text-rose-600',
-      glow: isUp ? 'shadow-green-100' : 'shadow-rose-100'
+    {
+      label: t('market_trends.stats_price_change'),
+      value: `${isUp ? '+' : ''}${trend.percentChange}%`,
+      icon: isUp ? TrendingUp : TrendingDown,
+      pillClass: isUp ? 'status-success' : 'status-danger',
+      valueClass: isUp ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
     },
-    { 
-      label: 'Price Range', 
-      value: `₹${trend.min_price} - ₹${trend.max_price}`, 
-      icon: ArrowRightLeft, 
-      color: 'bg-indigo-50 text-indigo-600',
-      glow: 'shadow-indigo-100'
+    {
+      label: t('market_trends.stats_price_range'),
+      value: `₹${trend.min_price} - ₹${trend.max_price}`,
+      icon: ArrowRightLeft,
+      pillClass: 'status-warning',
+      valueClass: 'theme-heading',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in-up">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 animate-fade-in-up">
       {stats.map((stat, i) => (
-        <div 
-          key={i} 
-          className={`p-8 rounded-[32px] bg-white border border-slate-100 shadow-premium-lg hover:shadow-premium-xl transition-all duration-500 group relative overflow-hidden`}
-          style={{ animationDelay: `${i * 0.1}s`, animationFillMode: 'both' }}
+        <div
+          key={i}
+          className="agri-card p-6 relative overflow-hidden"
+          style={{ animationDelay: `${i * 0.06}s`, animationFillMode: 'both' }}
         >
-          <div className="flex items-center justify-between relative z-10">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{stat.label}</p>
-              <p className={`text-2xl font-black ${stat.color.split(' ')[1]} tracking-tight`}>{stat.value}</p>
+          <div className="flex items-center justify-between gap-3 relative z-10">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider theme-subtle mb-1.5">
+                {stat.label}
+              </p>
+              <p className={`text-xl sm:text-2xl font-bold tracking-tight truncate ${stat.valueClass}`}>
+                {stat.value}
+              </p>
             </div>
-            <div className={`p-4 rounded-2xl ${stat.color} group-hover:scale-110 transition-transform duration-500 shadow-sm`}>
-              <stat.icon size={24} strokeWidth={2.5} />
+            <div className={`p-3.5 rounded-2xl flex-shrink-0 ${stat.pillClass}`}>
+              <stat.icon size={22} strokeWidth={2.2} />
             </div>
-          </div>
-          
-          {/* Subtle background icon decoration */}
-          <div className={`absolute -bottom-4 -right-4 opacity-[0.03] group-hover:opacity-[0.06] transition-opacity duration-500`}>
-             <stat.icon size={120} strokeWidth={1} />
           </div>
         </div>
       ))}

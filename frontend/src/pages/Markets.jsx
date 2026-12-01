@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getLatestPrices } from '../services/market.service';
 import PriceCard from '../components/market/PriceCard';
 import PriceChart from '../components/market/PriceChart';
 import FilterBar from '../components/market/FilterBar';
 import Loader from '../components/ui/loader';
-import { TrendingUp, TrendingDown, RefreshCw } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { TrendingUp, TrendingDown, RefreshCw, Package } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function Markets() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [prices, setPrices] = useState([]);
   const [filteredPrices, setFilteredPrices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,23 +19,35 @@ export default function Markets() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [selectedCommodity, setSelectedCommodity] = useState(null);
   const [selectedMarket, setSelectedMarket] = useState(null);
-  const [filters, setFilters] = useState({ commodity: '', state: '', market: '' });
+  const [filters, setFilters] = useState({
+    commodity: searchParams.get('commodity') || '',
+    state: '',
+    market: searchParams.get('market') || '',
+  });
 
   useEffect(() => {
     loadPrices();
-    // Auto-refresh every 3 minutes
     const interval = setInterval(() => {
       loadPrices(true);
-    }, 3 * 60 * 1000); // 3 minutes
-    
+    }, 3 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     let filtered = prices;
-    if (filters.commodity) filtered = filtered.filter(p => p.commodity.toLowerCase().includes(filters.commodity.toLowerCase()));
-    if (filters.state) filtered = filtered.filter(p => p.state === filters.state);
-    if (filters.market) filtered = filtered.filter(p => p.market.toLowerCase().includes(filters.market.toLowerCase()));
+    if (filters.commodity) {
+      filtered = filtered.filter((p) =>
+        p.commodity?.toLowerCase().includes(filters.commodity.toLowerCase())
+      );
+    }
+    if (filters.state) {
+      filtered = filtered.filter((p) => p.state === filters.state);
+    }
+    if (filters.market) {
+      filtered = filtered.filter((p) =>
+        p.market?.toLowerCase().includes(filters.market.toLowerCase())
+      );
+    }
     setFilteredPrices(filtered);
   }, [filters, prices]);
 
@@ -40,8 +55,9 @@ export default function Markets() {
     if (!isAutoRefresh) setRefreshing(true);
     try {
       const data = await getLatestPrices();
-      setPrices(data);
-      setFilteredPrices(data);
+      const list = Array.isArray(data) ? data : data?.data || data?.prices || [];
+      setPrices(list);
+      setFilteredPrices(list);
       setLastUpdated(new Date().toLocaleTimeString());
     } catch (error) {
       console.error('Error loading prices:', error);
@@ -51,72 +67,85 @@ export default function Markets() {
     }
   };
 
-  const handleRefresh = () => {
-    loadPrices(false);
-  };
-
-  const upTrend = filteredPrices.filter(p => p.trend === 'up').length;
-  const downTrend = filteredPrices.filter(p => p.trend === 'down').length;
+  const upTrend = filteredPrices.filter((p) => p.trend === 'up').length;
+  const downTrend = filteredPrices.filter((p) => p.trend === 'down').length;
 
   return (
-    <div className="min-h-screen bg-cream-100 py-8">
-      <div className="container mx-auto p-4">
-        <div className="mb-8 animate-fade-in-up flex justify-between items-start">
+    <div className="py-8 md:py-10 animate-fade-in">
+      <div className="container mx-auto px-4 max-w-7xl space-y-8">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
           <div>
-            <h1 className="font-heading text-4xl md:text-5xl font-bold mb-2 text-primary-800">
+            <h1 className="font-heading text-3xl md:text-4xl font-bold theme-heading">
               {t('markets.title')}
             </h1>
-            <p className="text-soil-light text-lg">{t('markets.subtitle')}</p>
+            <p className="theme-subtle text-sm sm:text-base mt-1">{t('markets.subtitle')}</p>
             {lastUpdated && (
-              <p className="text-soil-light/70 text-sm mt-2">Last updated: {lastUpdated}</p>
+              <p className="theme-subtle text-xs mt-1.5">
+                {t('common.last_updated')}: {lastUpdated}
+              </p>
             )}
           </div>
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition disabled:opacity-50"
-          >
-            <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-            {refreshing ? 'Refreshing...' : 'Refresh'}
-          </button>
-        </div>
+          <Button onClick={() => loadPrices(false)} disabled={refreshing} className="w-fit">
+            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
+            <span>{refreshing ? t('common.refreshing') : t('common.refresh')}</span>
+          </Button>
+        </header>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="card-agri p-6 flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          <div className="agri-card p-6 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-soil-light">{t('markets.total_commodities')}</p>
-              <p className="text-3xl font-bold text-primary-700">{filteredPrices.length}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider theme-subtle">
+                {t('markets.total_commodities')}
+              </p>
+              <p className="text-3xl font-bold theme-brand-text mt-1">{filteredPrices.length}</p>
             </div>
-            <div className="w-14 h-14 rounded-agri-lg bg-primary-100 flex items-center justify-center">
-              <span className="text-2xl">📦</span>
+            <div className="w-12 h-12 rounded-2xl theme-brand-chip flex items-center justify-center">
+              <Package size={24} />
             </div>
           </div>
-          <div className="card-agri p-6 flex items-center justify-between border-crop/30">
+
+          <div className="agri-card p-6 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-soil-light">{t('markets.price_increase')}</p>
-              <p className="text-3xl font-bold text-crop flex items-center gap-2">↑ {upTrend}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider theme-subtle">
+                {t('markets.price_increase')}
+              </p>
+              <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                ↑ {upTrend}
+              </p>
             </div>
-            <TrendingUp size={40} className="text-crop/50" />
+            <div className="w-12 h-12 rounded-2xl status-success flex items-center justify-center">
+              <TrendingUp size={24} />
+            </div>
           </div>
-          <div className="card-agri p-6 flex items-center justify-between border-red-200/50">
+
+          <div className="agri-card p-6 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold text-soil-light">{t('markets.price_decrease')}</p>
-              <p className="text-3xl font-bold text-red-600 flex items-center gap-2">↓ {downTrend}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider theme-subtle">
+                {t('markets.price_decrease')}
+              </p>
+              <p className="text-3xl font-bold text-red-600 dark:text-red-400 mt-1">
+                ↓ {downTrend}
+              </p>
             </div>
-            <TrendingDown size={40} className="text-red-300" />
+            <div className="w-12 h-12 rounded-2xl status-danger flex items-center justify-center">
+              <TrendingDown size={24} />
+            </div>
           </div>
         </div>
 
-        {/* Filter - glassmorphism sidebar style on desktop */}
-        <div className="mb-8">
-          <FilterBar filters={filters} setFilters={setFilters} />
-        </div>
+        {/* Filter Bar */}
+        <FilterBar filters={filters} setFilters={setFilters} />
 
+        {/* Selected Chart */}
         {selectedCommodity && selectedMarket && (
-          <div className="mb-8 p-6 rounded-agri-lg bg-white/90 border border-primary-100 shadow-agri">
-            <h2 className="font-heading text-xl font-bold mb-4 text-soil">
-              {t('markets.price_trend')}: <span className="text-primary-700">{selectedCommodity}</span> {t('markets.at')} <span className="text-primary-700">{selectedMarket}</span>
+          <div className="agri-card p-6 animate-fade-in">
+            <h2 className="font-heading text-lg font-bold mb-4 theme-heading">
+              {t('markets.price_trend')}:{' '}
+              <span className="theme-brand-text">
+                {t(`crops_list.${selectedCommodity}`, selectedCommodity)}
+              </span>{' '}
+              {t('markets.at')} <span className="theme-brand-text">{selectedMarket}</span>
             </h2>
             <PriceChart commodity={selectedCommodity} market={selectedMarket} />
           </div>
@@ -130,26 +159,24 @@ export default function Markets() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPrices.map((price, idx) => (
               <div
-                key={price.id}
+                key={price.id || `${price.commodity}-${price.market}-${idx}`}
                 className="animate-fade-in-up"
-                style={{ animationDelay: `${Math.min(idx * 0.05, 0.3)}s`, animationFillMode: 'both' }}
+                style={{ animationDelay: `${Math.min(idx * 0.04, 0.25)}s`, animationFillMode: 'both' }}
               >
-                <div
+                <PriceCard
+                  price={price}
                   onClick={() => {
                     setSelectedCommodity(price.commodity);
                     setSelectedMarket(price.market);
                   }}
-                  className="cursor-pointer"
-                >
-                  <PriceCard price={price} />
-                </div>
+                />
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 rounded-agri-lg bg-cream-50 border border-primary-100">
-            <p className="text-xl font-medium text-soil-light mb-2">{t('markets.no_prices_found')}</p>
-            <p className="text-soil-light/80">{t('markets.try_adjusting_filters')}</p>
+          <div className="theme-panel rounded-3xl text-center py-16 px-4">
+            <p className="text-lg font-bold theme-heading mb-1">{t('markets.no_prices_found')}</p>
+            <p className="text-sm theme-subtle">{t('markets.try_adjusting_filters')}</p>
           </div>
         )}
       </div>

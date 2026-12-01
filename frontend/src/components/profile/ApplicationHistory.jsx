@@ -1,25 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useTranslation } from '../../hooks/useTranslation';
 
 export default function ApplicationHistory() {
-  const [applications, setApplications] = useState([]);
-
-  useEffect(() => {
-    // Load user applications
-    // const data = await getUserApplications();
-    // setApplications(data);
-  }, []);
+  const { t } = useTranslation();
+  const [applications] = useState([]);
 
   return (
-    <div className="space-y-4 mt-4">
+    <div className="space-y-4">
       {applications.length === 0 ? (
-        <p className="text-gray-500">No applications submitted yet</p>
+        <p className="theme-subtle text-sm py-4">{t('profile.no_applications')}</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {applications.map((app) => (
-            <li key={app.id} className="border rounded p-2">
-              <strong>{app.scheme?.name}</strong>
-              <p className="text-sm text-gray-600">Status: {app.status}</p>
-              <p className="text-xs text-gray-400">{new Date(app.application_date).toLocaleDateString()}</p>
+            <li key={app.id} className="theme-panel-muted rounded-2xl p-4">
+              <strong className="theme-heading">{app.scheme?.name}</strong>
+              <p className="text-sm theme-body mt-1">
+                {t('common.status')}: {t(`schemes.${app.status}`, app.status)}
+              </p>
+              <p className="text-xs theme-subtle mt-1">
+                {new Date(app.application_date).toLocaleDateString()}
+              </p>
             </li>
           ))}
         </ul>

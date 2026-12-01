@@ -23,12 +23,12 @@ const Profile = lazy(() => import('./pages/Profile'));
 const ProfitCalculator = lazy(() => import('./pages/ProfitCalculator'));
 const Register = lazy(() => import('./pages/Register'));
 const Schemes = lazy(() => import('./pages/Schemes'));
+const SchemeDetail = lazy(() => import('./components/schemes/SchemeDetail'));
 const SearchResults = lazy(() => import('./pages/SearchResults'));
 const ShipmentDashboard = lazy(() => import('./pages/ShipmentDashboard'));
 const WeatherForecast = lazy(() => import('./pages/WeatherForecast'));
 
 function AppContent() {
-  
   return (
     <BrowserRouter>
       <Suspense fallback={<PageLoader />}>
@@ -49,6 +49,7 @@ function AppContent() {
             <Route path="profile" element={<Profile />} />
             <Route path="calculator" element={<ProfitCalculator />} />
             <Route path="schemes" element={<Schemes />} />
+            <Route path="schemes/:id" element={<SchemeDetail />} />
             <Route path="search" element={<SearchResults />} />
             <Route path="shipments" element={<ShipmentDashboard />} />
             <Route path="weather" element={<WeatherForecast />} />

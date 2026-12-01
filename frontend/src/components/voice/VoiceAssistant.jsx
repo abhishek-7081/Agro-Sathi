@@ -73,7 +73,7 @@ export default function VoiceAssistant() {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((tr) => tr.stop());
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
         if (blob.size < 2000) {
           setError(t('dashboard.voice.too_short'));
@@ -92,7 +92,7 @@ export default function VoiceAssistant() {
             reader.onerror = reject;
             reader.readAsDataURL(wavBlob);
           });
-        } catch (e) {
+        } catch {
           contentType = 'webm';
           base64 = await new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -102,7 +102,7 @@ export default function VoiceAssistant() {
           });
         }
         if (!base64) {
-          setError('Read error');
+          setError(t('dashboard.voice.read_error'));
           return;
         }
         setLoading(true);
@@ -115,7 +115,7 @@ export default function VoiceAssistant() {
             audio.play().catch(() => {});
           }
         } catch (err) {
-          setError(err.response?.data?.message || err.message || 'Error');
+          setError(err.response?.data?.message || err.message || t('common.error'));
         } finally {
           setLoading(false);
         }
@@ -125,8 +125,8 @@ export default function VoiceAssistant() {
       setRecording(true);
       setCanStop(false);
       minRecordTimerRef.current = setTimeout(() => setCanStop(true), 2000);
-    } catch (err) {
-      setError('Microphone denied');
+    } catch {
+      setError(t('dashboard.voice.mic_denied'));
     }
   }, [t]);
 
@@ -150,50 +150,59 @@ export default function VoiceAssistant() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`fixed bottom-8 right-8 z-[60] flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-premium-lg hover:shadow-premium-xl hover:scale-110 active:scale-95 transition-all duration-500 group ${open ? 'rotate-90' : ''}`}
+        aria-label={t('dashboard.voice.title')}
+        className={`fixed bottom-8 right-8 z-[60] flex h-14 w-14 items-center justify-center rounded-2xl theme-button text-white shadow-premium-lg transition-all duration-300 ${
+          open ? 'rotate-90' : ''
+        }`}
       >
-        <Mic size={28} className="group-hover:animate-pulse" />
+        <Mic size={24} />
       </button>
 
       {open && (
-        <div className="fixed bottom-28 right-8 z-[60] w-96 rounded-3xl bg-white shadow-premium-xl border border-slate-100 overflow-hidden animate-fade-in-up">
-          <div className="bg-primary-600 p-6 text-white relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-               <Stars size={60} strokeWidth={1} />
+        <div className="fixed bottom-24 right-4 sm:right-8 z-[60] w-[calc(100vw-2rem)] max-w-sm rounded-3xl theme-surface-strong overflow-hidden animate-fade-in-up shadow-premium-xl">
+          <div className="hero-glossy p-5 text-white relative">
+            <div className="absolute top-0 right-0 p-3 opacity-10">
+              <Stars size={52} strokeWidth={1} />
             </div>
             <div className="flex items-center justify-between relative z-10">
-              <span className="text-sm font-black uppercase tracking-widest">{t('dashboard.voice.title')}</span>
+              <span className="text-sm font-bold uppercase tracking-wider">
+                {t('dashboard.voice.title')}
+              </span>
               <button
+                type="button"
                 onClick={() => setOpen(false)}
+                aria-label={t('common.close')}
                 className="p-1 rounded-lg hover:bg-white/20 transition-colors"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
-            <p className="text-primary-100 text-xs mt-1 font-medium">{t('dashboard.voice.instruction')}</p>
+            <p className="text-emerald-50/90 text-xs mt-1">{t('dashboard.voice.instruction')}</p>
           </div>
 
-          <div className="p-8 space-y-6">
+          <div className="p-6 space-y-5">
             {error && (
-              <div className="p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 text-xs font-bold animate-shake">
-                {error}
-              </div>
+              <div className="status-danger p-3 rounded-xl text-xs font-semibold">{error}</div>
             )}
 
             {result && (
-              <div className="space-y-4 animate-fade-in">
+              <div className="space-y-3 animate-fade-in">
                 {result.transcript && (
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{t('dashboard.voice.you')}</span>
-                    <p className="text-sm font-bold text-soil-dark bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                    <span className="text-[10px] font-bold theme-subtle uppercase tracking-wider">
+                      {t('dashboard.voice.you')}
+                    </span>
+                    <p className="text-sm font-medium theme-heading theme-panel-muted p-3 rounded-2xl">
                       {result.transcript}
                     </p>
                   </div>
                 )}
                 {result.reply && (
                   <div className="flex flex-col gap-1 items-end">
-                    <span className="text-[10px] font-black text-primary-500 uppercase tracking-widest">{t('dashboard.voice.assistant')}</span>
-                    <p className="text-sm font-bold text-white bg-primary-600 p-4 rounded-2xl shadow-premium rounded-tr-none">
+                    <span className="text-[10px] font-bold theme-brand-text uppercase tracking-wider">
+                      {t('dashboard.voice.assistant')}
+                    </span>
+                    <p className="text-sm font-medium text-white theme-button p-3.5 rounded-2xl rounded-tr-sm">
                       {result.reply}
                     </p>
                   </div>
@@ -201,37 +210,45 @@ export default function VoiceAssistant() {
               </div>
             )}
 
-            <div className="flex flex-col items-center gap-6">
+            <div className="flex flex-col items-center gap-4">
               {loading ? (
-                <div className="flex flex-col items-center gap-3 py-4 text-primary-600">
-                  <Loader2 size={32} className="animate-spin" />
-                  <span className="text-xs font-black uppercase tracking-widest">{t('dashboard.voice.processing')}</span>
+                <div className="flex flex-col items-center gap-2 py-4 theme-brand-text">
+                  <Loader2 size={28} className="animate-spin" />
+                  <span className="text-xs font-bold uppercase tracking-wider">
+                    {t('dashboard.voice.processing')}
+                  </span>
                 </div>
               ) : recording ? (
-                <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col items-center gap-3">
                   <div className="relative">
-                    <div className="absolute inset-0 bg-rose-500 rounded-full animate-ping opacity-25" />
+                    <div className="absolute inset-0 bg-red-500 rounded-full animate-ping opacity-25" />
                     <button
+                      type="button"
                       onClick={stopRecording}
                       disabled={!canStop}
-                      className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full transition-all duration-300 ${canStop ? 'bg-rose-500 text-white shadow-lg' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                      className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-full transition-all ${
+                        canStop
+                          ? 'bg-red-500 text-white shadow-lg'
+                          : 'theme-panel-muted theme-subtle cursor-not-allowed'
+                      }`}
                     >
-                      <MicOff size={32} />
+                      <MicOff size={26} />
                     </button>
                   </div>
-                  <span className="text-xs font-black text-rose-500 uppercase tracking-widest animate-pulse">
-                    {canStop ? t('dashboard.voice.stop_and_send') : 'Speak... (2s)'}
+                  <span className="text-xs font-bold text-red-500 uppercase tracking-wider">
+                    {canStop ? t('dashboard.voice.stop_and_send') : t('dashboard.voice.speak_wait')}
                   </span>
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-4">
+                <div className="flex flex-col items-center gap-3">
                   <button
+                    type="button"
                     onClick={startRecording}
-                    className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-600 text-white shadow-premium-lg hover:shadow-premium-xl hover:scale-105 active:scale-95 transition-all duration-300 group"
+                    className="flex h-16 w-16 items-center justify-center rounded-full theme-button text-white shadow-premium-lg"
                   >
-                    <Mic size={32} className="group-hover:animate-pulse" />
+                    <Mic size={26} />
                   </button>
-                  <span className="text-xs font-black text-primary-600 uppercase tracking-widest">
+                  <span className="text-xs font-bold theme-brand-text uppercase tracking-wider">
                     {t('dashboard.voice.tap_to_speak')}
                   </span>
                 </div>

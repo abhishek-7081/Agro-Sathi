@@ -1,7 +1,8 @@
-export function Card({ children, className = '' }) {
+export function Card({ children, className = '', onClick }) {
   return (
     <div
-      className={`card-agri rounded-agri-lg overflow-hidden ${className}`}
+      onClick={onClick}
+      className={`card-agri overflow-hidden ${className}`}
     >
       {children}
     </div>
@@ -18,9 +19,7 @@ export function CardHeader({ children, className = '' }) {
 
 export function CardTitle({ children, className = '' }) {
   return (
-    <h2
-      className={`font-heading text-lg font-bold theme-heading ${className}`}
-    >
+    <h2 className={`font-heading text-lg font-bold theme-heading ${className}`}>
       {children}
     </h2>
   );
@@ -32,9 +31,7 @@ export function CardContent({ children, className = '' }) {
 
 export function CardFooter({ children, className = '' }) {
   return (
-    <div
-      className={`border-t theme-border px-6 py-4 flex justify-end gap-2 theme-surface-soft ${className}`}
-    >
+    <div className={`border-t theme-border px-6 py-4 flex justify-end gap-2 theme-surface-soft ${className}`}>
       {children}
     </div>
   );

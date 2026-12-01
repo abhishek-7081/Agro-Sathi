@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import LocationSearchInput from '../common/LocationSearchInput';
-
-/**
- * ShipmentForm Component
- * Form for creating or updating shipments
- * Handles input validation and submission
- */
+import { useTranslation } from '../../hooks/useTranslation';
+import { Button } from '../ui/button';
 
 const ShipmentForm = ({ onSubmit, onCancel, loading = false, initialData = null }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState(
     initialData || {
       cropType: '',
@@ -28,27 +25,14 @@ const ShipmentForm = ({ onSubmit, onCancel, loading = false, initialData = null 
 
   const [errors, setErrors] = useState({});
 
-  /**
-   * Handle form input changes
-   */
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    // Clear error for this field
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: '',
-      }));
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
-  /**
-   * Handle nested object changes (location)
-   */
   const handleLocationChange = (e, location, field) => {
     const { value } = e.target;
     setFormData((prev) => ({
@@ -60,271 +44,273 @@ const ShipmentForm = ({ onSubmit, onCancel, loading = false, initialData = null 
     }));
   };
 
-  /**
-   * Validate form data
-   */
   const validateForm = () => {
     const newErrors = {};
-
-    if (!formData.cropType.trim()) newErrors.cropType = 'Crop type is required';
-    if (!formData.quantity || isNaN(formData.quantity))
-      newErrors.quantity = 'Valid quantity is required';
-    if (!formData.driverName.trim()) newErrors.driverName = 'Driver name is required';
-    if (!formData.vehicleNumber.trim()) newErrors.vehicleNumber = 'Vehicle number is required';
-
+    if (!formData.cropType.trim()) newErrors.cropType = t('shipments.form.err_crop');
+    if (!formData.quantity || isNaN(formData.quantity)) newErrors.quantity = t('shipments.form.err_quantity');
+    if (!formData.driverName.trim()) newErrors.driverName = t('shipments.form.err_driver');
+    if (!formData.vehicleNumber.trim()) newErrors.vehicleNumber = t('shipments.form.err_vehicle');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  /**
-   * Handle form submission
-   */
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     onSubmit(formData);
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-2xl w-full overflow-hidden">
-      {/* Header with green accent */}
-      <div className="bg-gradient-to-r from-green-600 to-green-700 px-6 py-5 flex justify-between items-center">
+    <div className="theme-surface-strong rounded-3xl shadow-premium-xl w-full overflow-hidden">
+      <div className="hero-glossy px-6 py-5 flex justify-between items-center text-white">
         <div className="flex items-center gap-3">
-          <div className="bg-white/20 rounded-lg p-2">
+          <div className="bg-white/20 rounded-xl p-2">
             <Plus className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">Create New Shipment</h2>
-            <p className="text-green-100 text-xs mt-0.5">Fill in the details below to create a shipment</p>
+            <h2 className="font-heading text-xl font-bold text-white">
+              {t('shipments.form.title')}
+            </h2>
+            <p className="text-emerald-100 text-xs mt-0.5">{t('shipments.form.subtitle')}</p>
           </div>
         </div>
         <button
+          type="button"
           onClick={onCancel}
           className="p-2 hover:bg-white/20 rounded-full transition text-white"
-          title="Close form"
+          title={t('common.close')}
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="px-6 py-6 space-y-8">
-        {/* Basic Information Section */}
+      <form onSubmit={handleSubmit} className="p-6 space-y-6">
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-5 bg-green-600 rounded-full" />
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Basic Information</h3>
-          </div>
+          <h3 className="text-xs font-bold theme-brand-text uppercase tracking-wider mb-3">
+            {t('shipments.form.basic_info')}
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Crop Type <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.crop_type')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 name="cropType"
                 value={formData.cropType}
                 onChange={handleChange}
-                placeholder="e.g., Wheat, Rice, Corn"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm ${errors.cropType ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}`}
+                placeholder={t('shipments.form.crop_placeholder')}
+                className="theme-input"
               />
               {errors.cropType && <p className="text-red-500 text-xs mt-1">{errors.cropType}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Quantity (kg) <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.quantity_kg')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
                 name="quantity"
                 value={formData.quantity}
                 onChange={handleChange}
-                placeholder="e.g., 500"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm ${errors.quantity ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}`}
+                placeholder={t('shipments.form.quantity_placeholder')}
+                className="theme-input"
               />
               {errors.quantity && <p className="text-red-500 text-xs mt-1">{errors.quantity}</p>}
             </div>
           </div>
         </div>
 
-        {/* Transport Information Section */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-5 bg-blue-500 rounded-full" />
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Transport Information</h3>
-          </div>
+          <h3 className="text-xs font-bold theme-brand-text uppercase tracking-wider mb-3">
+            {t('shipments.form.transport_info')}
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Driver Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.driver_name')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 name="driverName"
                 value={formData.driverName}
                 onChange={handleChange}
-                placeholder="e.g., John Doe"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm ${errors.driverName ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}`}
+                placeholder={t('shipments.form.driver_placeholder')}
+                className="theme-input"
               />
               {errors.driverName && <p className="text-red-500 text-xs mt-1">{errors.driverName}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Vehicle Number <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.vehicle_number')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 name="vehicleNumber"
                 value={formData.vehicleNumber}
                 onChange={handleChange}
-                placeholder="e.g., DL-01-AB-1234"
-                className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm ${errors.vehicleNumber ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300'}`}
+                placeholder={t('shipments.form.vehicle_placeholder')}
+                className="theme-input"
               />
-              {errors.vehicleNumber && <p className="text-red-500 text-xs mt-1">{errors.vehicleNumber}</p>}
+              {errors.vehicleNumber && (
+                <p className="text-red-500 text-xs mt-1">{errors.vehicleNumber}</p>
+              )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Vehicle Type</label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.vehicle_type')}
+              </label>
               <select
                 name="vehicleType"
                 value={formData.vehicleType}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300"
+                className="theme-input"
               >
-                <option value="truck">Truck</option>
-                <option value="van">Van</option>
-                <option value="bicycle">Bicycle/Cart</option>
-                <option value="motorcycle">Motorcycle</option>
+                <option value="truck">{t('shipments.form.truck')}</option>
+                <option value="van">{t('shipments.form.van')}</option>
+                <option value="bicycle">{t('shipments.form.bicycle')}</option>
+                <option value="motorcycle">{t('shipments.form.motorcycle')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Route Details</label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.route_details')}
+              </label>
               <input
                 type="text"
                 name="routeDetails"
                 value={formData.routeDetails}
                 onChange={handleChange}
-                placeholder="e.g., Farm → Market → Warehouse"
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300"
+                placeholder={t('shipments.form.route_placeholder')}
+                className="theme-input"
               />
             </div>
           </div>
         </div>
 
-        {/* Location Information Section */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-5 bg-purple-500 rounded-full" />
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Location Information</h3>
-          </div>
+          <h3 className="text-xs font-bold theme-brand-text uppercase tracking-wider mb-3">
+            {t('shipments.form.location_info')}
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
-              <h4 className="font-semibold text-blue-700 text-sm mb-3 flex items-center gap-1.5">
-                <span className="w-2 h-2 bg-blue-500 rounded-full inline-block" />
-                Pickup Location
+            <div className="p-4 theme-panel-muted rounded-2xl">
+              <h4 className="font-semibold theme-heading text-sm mb-2.5">
+                {t('shipments.form.pickup_location')}
               </h4>
               <LocationSearchInput
-                label="Search Pickup Address"
+                label={t('shipments.form.search_pickup')}
                 value={formData.pickupLocation}
-                onChange={(e) => handleLocationChange({ target: { value: e.target.value } }, 'pickupLocation', 'address')}
-                onLocationSelect={(loc) => setFormData(prev => ({ ...prev, pickupLocation: loc }))}
-                placeholder="Enter pickup address"
+                onChange={(e) =>
+                  handleLocationChange({ target: { value: e.target.value } }, 'pickupLocation', 'address')
+                }
+                onLocationSelect={(loc) => setFormData((prev) => ({ ...prev, pickupLocation: loc }))}
+                placeholder={t('shipments.form.enter_pickup')}
               />
-              <div className="mt-2 text-xs text-blue-500 font-mono">
-                {formData.pickupLocation.latitude ? `${formData.pickupLocation.latitude}, ${formData.pickupLocation.longitude}` : 'No coordinates selected'}
+              <div className="mt-2 text-xs theme-subtle font-mono">
+                {formData.pickupLocation.latitude
+                  ? `${formData.pickupLocation.latitude}, ${formData.pickupLocation.longitude}`
+                  : t('shipments.form.no_coords')}
               </div>
             </div>
-            <div className="p-4 bg-green-50 border border-green-100 rounded-xl">
-              <h4 className="font-semibold text-green-700 text-sm mb-3 flex items-center gap-1.5">
-                <span className="w-2 h-2 bg-green-500 rounded-full inline-block" />
-                Delivery Location
+
+            <div className="p-4 theme-panel-muted rounded-2xl">
+              <h4 className="font-semibold theme-heading text-sm mb-2.5">
+                {t('shipments.form.delivery_location')}
               </h4>
               <LocationSearchInput
-                label="Search Delivery Address"
+                label={t('shipments.form.search_delivery')}
                 value={formData.deliveryLocation}
-                onChange={(e) => handleLocationChange({ target: { value: e.target.value } }, 'deliveryLocation', 'address')}
-                onLocationSelect={(loc) => setFormData(prev => ({ ...prev, deliveryLocation: loc }))}
-                placeholder="Enter delivery address"
+                onChange={(e) =>
+                  handleLocationChange(
+                    { target: { value: e.target.value } },
+                    'deliveryLocation',
+                    'address'
+                  )
+                }
+                onLocationSelect={(loc) =>
+                  setFormData((prev) => ({ ...prev, deliveryLocation: loc }))
+                }
+                placeholder={t('shipments.form.enter_delivery')}
               />
-              <div className="mt-2 text-xs text-green-600 font-mono">
-                {formData.deliveryLocation.latitude ? `${formData.deliveryLocation.latitude}, ${formData.deliveryLocation.longitude}` : 'No coordinates selected'}
+              <div className="mt-2 text-xs theme-subtle font-mono">
+                {formData.deliveryLocation.latitude
+                  ? `${formData.deliveryLocation.latitude}, ${formData.deliveryLocation.longitude}`
+                  : t('shipments.form.no_coords')}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Additional Information Section */}
         <div>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-5 bg-orange-400 rounded-full" />
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider">Additional Information</h3>
-          </div>
+          <h3 className="text-xs font-bold theme-brand-text uppercase tracking-wider mb-3">
+            {t('shipments.form.additional_info')}
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Estimated Delivery Date</label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.estimated_delivery')}
+              </label>
               <input
                 type="date"
                 name="estimatedDeliveryDate"
                 value={formData.estimatedDeliveryDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300"
+                className="theme-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Contact Phone <span className="text-gray-400 font-normal">(optional)</span></label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.contact_phone')}{' '}
+                <span className="theme-subtle font-normal text-xs">({t('common.optional')})</span>
+              </label>
               <input
                 type="tel"
                 name="phoneNumber"
                 value={formData.phoneNumber}
                 onChange={handleChange}
-                placeholder="e.g., +91 9876543210"
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300"
+                placeholder="+91 9876543210"
+                className="theme-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email <span className="text-gray-400 font-normal">(optional)</span></label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.email')}{' '}
+                <span className="theme-subtle font-normal text-xs">({t('common.optional')})</span>
+              </label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="e.g., farmer@example.com"
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300"
+                placeholder="farmer@example.com"
+                className="theme-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Special Instructions <span className="text-gray-400 font-normal">(optional)</span></label>
+              <label className="block text-sm font-semibold theme-heading mb-1.5">
+                {t('shipments.form.special_instructions')}{' '}
+                <span className="theme-subtle font-normal text-xs">({t('common.optional')})</span>
+              </label>
               <textarea
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
-                placeholder="e.g., Handle with care, keep cold"
+                placeholder={t('shipments.form.instructions_placeholder')}
                 rows="3"
-                className="w-full px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition text-sm hover:border-gray-300 resize-none"
+                className="theme-input resize-none"
               />
             </div>
           </div>
         </div>
 
-        {/* Form Actions */}
-        <div className="flex gap-3 pt-2 border-t border-gray-100">
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-1 bg-gradient-to-r from-green-600 to-green-700 text-white py-3 rounded-xl hover:from-green-700 hover:to-green-800 transition font-semibold disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
-          >
+        <div className="flex gap-3 pt-3 border-t theme-border">
+          <Button type="submit" disabled={loading} className="flex-1 py-3">
             <Plus className="w-4 h-4" />
-            {loading ? 'Creating...' : 'Create Shipment'}
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl hover:bg-gray-200 transition font-semibold"
-          >
-            Cancel
-          </button>
+            <span>{loading ? t('shipments.form.creating') : t('shipments.form.create_btn')}</span>
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel} className="flex-1 py-3">
+            {t('common.cancel')}
+          </Button>
         </div>
       </form>
     </div>
@@ -332,4 +318,3 @@ const ShipmentForm = ({ onSubmit, onCancel, loading = false, initialData = null 
 };
 
 export default ShipmentForm;
-

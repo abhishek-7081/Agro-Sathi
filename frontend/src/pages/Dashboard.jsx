@@ -3,10 +3,23 @@ import WeatherWidget from '../components/dashboard/WeatherWidget';
 import PriceSummary from '../components/dashboard/PriceSummary';
 import ActiveAlerts from '../components/dashboard/ActiveAlerts';
 import RecommendedSchemes from '../components/dashboard/RecommendedSchemes';
+import SearchBar from '../components/ui/SearchBar';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/button';
-import { TrendingUp, AlertCircle, Sprout, Wind, BarChart3, Calendar, Truck, DollarSign, MessageSquare } from 'lucide-react';
+import {
+  TrendingUp,
+  AlertCircle,
+  Sprout,
+  Wind,
+  BarChart3,
+  Calendar,
+  Truck,
+  DollarSign,
+  MessageSquare,
+  ScanLine,
+  ArrowRight,
+  Stars,
+} from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
 import { ROUTES } from '../lib/routes';
 
@@ -15,63 +28,107 @@ export default function Dashboard() {
   const { t } = useTranslation();
 
   if (!user) {
+    const features = [
+      {
+        to: ROUTES.markets,
+        icon: TrendingUp,
+        title: t('dashboard.feature_market_prices'),
+        desc: t('dashboard.feature_market_desc'),
+      },
+      {
+        to: ROUTES.schemes,
+        icon: Sprout,
+        title: t('dashboard.feature_schemes'),
+        desc: t('dashboard.feature_schemes_desc'),
+      },
+      {
+        to: ROUTES.chat,
+        icon: Wind,
+        title: t('dashboard.feature_ai'),
+        desc: t('dashboard.feature_ai_desc'),
+      },
+      {
+        to: ROUTES.shipments,
+        icon: Truck,
+        title: t('dashboard.feature_shipments'),
+        desc: t('dashboard.feature_shipments_desc'),
+      },
+      {
+        to: ROUTES.calculator,
+        icon: DollarSign,
+        title: t('dashboard.feature_calculator'),
+        desc: t('dashboard.feature_calculator_desc'),
+      },
+      {
+        to: ROUTES.forum,
+        icon: MessageSquare,
+        title: t('dashboard.feature_forum'),
+        desc: t('dashboard.feature_forum_desc'),
+      },
+    ];
+
     return (
-      <div className="min-h-screen bg-cream-50 relative overflow-hidden">
-        {/* Hero Background Elements */}
-        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/3 w-[800px] h-[800px] bg-primary-100/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/3 w-[600px] h-[600px] bg-accent-100/20 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="container mx-auto p-4 py-24 relative z-10">
-          <section className="text-center mb-20 animate-fade-in-up">
-            <div className="inline-block px-4 py-1.5 rounded-full bg-primary-100 text-primary-700 text-sm font-bold uppercase tracking-widest mb-6 animate-fade-in shadow-sm">
-                Agro-Sathi
-                {/* {t('common.platform_name', 'Agro-Sathi Platform')} */}
+      <div className="py-12 md:py-20 relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10 max-w-6xl">
+          <section className="text-center mb-16 animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full theme-brand-chip text-xs font-bold uppercase tracking-widest mb-6">
+              <Stars size={14} />
+              <span>{t('common.app_name')}</span>
             </div>
-            <h1 className="font-heading text-5xl md:text-7xl font-black mb-6 text-soil-dark leading-tight tracking-tighter">
+
+            <h1 className="font-heading text-3xl sm:text-5xl md:text-6xl font-extrabold mb-5 theme-heading leading-tight tracking-tight max-w-4xl mx-auto">
               {t('dashboard.smart_agri_title')}
             </h1>
-            <p className="text-xl text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed font-medium">
+
+            <p className="text-base sm:text-lg theme-subtle max-w-2xl mx-auto mb-8 leading-relaxed">
               {t('dashboard.smart_agri_subtitle')}
             </p>
-            <div className="flex flex-wrap justify-center gap-6">
+
+            <div className="flex justify-center mb-8">
+              <SearchBar />
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-4">
               <Link
-                to="/login"
-                className="btn-premium bg-primary-600 text-white shadow-premium-lg px-10 py-4 text-lg"
+                to={ROUTES.login}
+                className="btn-premium theme-button px-8 py-3.5 text-sm sm:text-base"
               >
-                {t('dashboard.get_started')}
+                <span>{t('dashboard.get_started')}</span>
+                <ArrowRight size={17} />
               </Link>
               <Link
-                to="/register"
-                className="btn-premium bg-white border-2 border-primary-100 text-primary-700 px-10 py-4 text-lg hover:border-primary-500"
+                to={ROUTES.register}
+                className="btn-premium theme-button-secondary px-8 py-3.5 text-sm sm:text-base"
               >
                 {t('dashboard.sign_up')}
               </Link>
             </div>
           </section>
 
-          {/* Feature Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto px-4">
-            {[
-              { icon: TrendingUp, title: t('dashboard.feature_market_prices'), desc: t('dashboard.feature_market_desc'), color: 'from-blue-500 to-primary-600' },
-              { icon: Sprout, title: t('dashboard.feature_schemes'), desc: t('dashboard.feature_schemes_desc'), color: 'from-emerald-500 to-green-600' },
-              { icon: Wind, title: t('dashboard.feature_ai'), desc: t('dashboard.feature_ai_desc'), color: 'from-indigo-500 to-purple-600' },
-              { icon: Truck, title: t('dashboard.feature_shipments'), desc: t('dashboard.feature_shipments_desc'), color: 'from-amber-500 to-orange-600' },
-              { icon: DollarSign, title: t('dashboard.feature_calculator'), desc: t('dashboard.feature_calculator_desc'), color: 'from-teal-500 to-primary-700' },
-              { icon: MessageSquare, title: t('dashboard.feature_forum'), desc: t('dashboard.feature_forum_desc'), color: 'from-slate-600 to-soil-dark' },
-            ].map((feature, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, idx) => {
               const Icon = feature.icon;
               return (
-                <div
-                  key={idx}
-                  className="agri-card p-8 group animate-fade-in-up"
-                  style={{ animationDelay: `${idx * 0.1}s`, animationFillMode: 'both' }}
+                <Link
+                  key={feature.to}
+                  to={feature.to}
+                  className="agri-card agri-card-interactive p-7 group animate-fade-in-up flex flex-col justify-between"
+                  style={{ animationDelay: `${idx * 0.06}s`, animationFillMode: 'both' }}
                 >
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-6 text-white shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-500`}>
-                    <Icon size={28} strokeWidth={1.5} />
+                  <div>
+                    <div className="w-12 h-12 rounded-2xl theme-button flex items-center justify-center mb-5 text-white transition-transform duration-300 group-hover:scale-105">
+                      <Icon size={24} strokeWidth={1.9} />
+                    </div>
+                    <h3 className="font-heading text-base font-bold theme-heading mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                      {feature.title}
+                    </h3>
+                    <p className="text-sm theme-subtle leading-relaxed">{feature.desc}</p>
                   </div>
-                  <h3 className="text-sm font-bold text-soil-dark mb-3 tracking-tight group-hover:text-primary-600 transition-colors uppercase">{feature.title}</h3>
-                  <p className="text-slate-500 leading-relaxed font-medium">{feature.desc}</p>
-                </div>
+                  <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold theme-brand-text">
+                    <span>{t('common.view_details')}</span>
+                    <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
               );
             })}
           </div>
@@ -80,116 +137,137 @@ export default function Dashboard() {
     );
   }
 
+  const quickActions = [
+    { to: ROUTES.markets, icon: BarChart3, label: t('dashboard.view_prices') },
+    { to: ROUTES.schemes, icon: Sprout, label: t('dashboard.browse_schemes') },
+    { to: ROUTES.prediction, icon: ScanLine, label: t('dashboard.plant_disease_detection') },
+    { to: ROUTES.chat, icon: Wind, label: t('dashboard.ask_ai') },
+    { to: ROUTES.calendar, icon: Calendar, label: t('dashboard.crop_calendar') },
+    { to: ROUTES.shipments, icon: Truck, label: t('dashboard.track_shipments') },
+    { to: ROUTES.calculator, icon: DollarSign, label: t('dashboard.profit_calculator') },
+    { to: ROUTES.forum, icon: MessageSquare, label: t('dashboard.community_forum') },
+  ];
+
   return (
-    <div className="min-h-screen bg-cream-50 py-10 relative animate-fade-in">
-      <div className="container mx-auto p-4 relative z-10">
-        <header className="mb-12 animate-fade-in-up">
-           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="p-1 px-2.5 rounded-2xl bg-white border border-primary-100 shadow-agri w-fit backdrop-blur-sm">
-                <h1 className="text-2xl md:text-3xl font-black text-primary-800 tracking-tight">
-                  {t('dashboard.welcome_farmer', { name: user?.fullName || 'Farmer' })}
-                  {/* {t('dashboard.welcome_farmer', { name: user?.fullName || 'Farmer' })} */}
-                </h1>
+    <div className="py-8 md:py-10 animate-fade-in">
+      <div className="container mx-auto px-4 max-w-7xl space-y-10">
+        {/* Welcome Banner */}
+        <header className="hero-glossy rounded-3xl p-6 sm:p-8 text-white animate-fade-in-up">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-3.5 py-1 text-xs font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
+                <span>{t('dashboard.live_updates')}</span>
               </div>
-              <div className="flex items-center gap-3">
-                 <div className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200 uppercase tracking-widest shadow-sm">
-                    {/* {t('dashboard.live_updates', 'Live Updates')} */}
-                  Live Updates
-                 </div>
-              </div>
-           </div>
+              <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
+                {t('dashboard.welcome_farmer', { name: user?.fullName || t('common.farmer') })}
+              </h1>
+              <p className="text-sm text-emerald-50/90 max-w-xl">
+                {t('dashboard.smart_agri_subtitle')}
+              </p>
+            </div>
+
+            <div className="w-full lg:w-80">
+              <SearchBar />
+            </div>
+          </div>
         </header>
 
         {/* Quick Actions Grid */}
-        <div className="mb-14">
-           <div className="flex items-center justify-between mb-8 px-2">
-              <h3 className="text-xl font-black text-soil-dark uppercase tracking-widest border-l-4 border-primary-600 pl-4">
-                 {t('dashboard.quick_actions')}
-              </h3>
-           </div>
-           
-           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-5">
-              {[
-                { to: ROUTES.markets, icon: BarChart3, label: t('dashboard.view_prices'), color: 'bg-blue-50 text-blue-600 hover:bg-blue-100' },
-                { to: ROUTES.schemes, icon: Sprout, label: t('dashboard.browse_schemes'), color: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' },
-                { to: ROUTES.chat, icon: Wind, label: t('dashboard.ask_ai'), color: 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100' },
-                { to: ROUTES.calendar, icon: Calendar, label: t('dashboard.crop_calendar'), color: 'bg-amber-50 text-amber-600 hover:bg-amber-100' },
-                { to: ROUTES.shipments, icon: Truck, label: t('dashboard.track_shipments'), color: 'bg-slate-50 text-slate-600 hover:bg-slate-100' },
-                { to: ROUTES.calculator, icon: DollarSign, label: t('dashboard.profit_calculator'), color: 'bg-rose-50 text-rose-600 hover:bg-rose-100' },
-                { to: ROUTES.forum, icon: MessageSquare, label: t('dashboard.community_forum'), color: 'bg-teal-50 text-teal-600 hover:bg-teal-100' },
-              ].map((action, i) => (
-                <Link
-                  key={action.to}
-                  to={action.to}
-                  className="flex flex-col items-center justify-center p-6 rounded-3xl bg-white border border-slate-100 hover:border-primary-400 hover:shadow-premium-lg hover:-translate-y-1.5 transition-all duration-500 text-center animate-fade-in-up h-full shadow-sm"
-                  style={{ animationDelay: `${i * 0.05}s`, animationFillMode: 'both' }}
-                >
-                  <div className={`p-4 rounded-2xl ${action.color} mb-4 transition-colors`}>
-                    <action.icon size={32} strokeWidth={1.5} />
-                  </div>
-                  <span className="text-xs font-black text-soil-dark uppercase tracking-tighter leading-tight line-clamp-2">{action.label}</span>
-                </Link>
-              ))}
-           </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-4 space-y-8 animate-fade-in-up" style={{ animationDelay: '0.4s', animationFillMode: 'both' }}>
-             <Card className="border-none shadow-premium-lg rounded-3xl overflow-hidden bg-white/95 hover:shadow-premium-xl transition-all">
-                <CardHeader className="bg-slate-50 border-b border-slate-100">
-                  <CardTitle className="text-base font-black text-soil-dark uppercase tracking-widest flex items-center gap-2">
-                    <Wind size={18} className="text-primary-600" />
-                    {t('dashboard.weather_in')} {user?.village || t('dashboard.your_area')}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <WeatherWidget lat={user?.latitude} lon={user?.longitude} />
-                </CardContent>
-             </Card>
-
-             <Card className="border-none shadow-premium-lg rounded-3xl overflow-hidden bg-white/95 hover:shadow-premium-xl transition-all">
-                <CardHeader className="bg-slate-50 border-b border-slate-100">
-                  <CardTitle className="text-base font-black text-soil-dark uppercase tracking-widest flex items-center gap-2">
-                    <AlertCircle size={18} className="text-accent" />
-                    {t('dashboard.active_alerts')}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <ActiveAlerts />
-                </CardContent>
-             </Card>
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="font-heading text-lg font-bold theme-heading border-l-4 border-primary-600 pl-3">
+              {t('dashboard.quick_actions')}
+            </h2>
           </div>
 
-          <div className="lg:col-span-8 space-y-8 animate-fade-in-up" style={{ animationDelay: '0.5s', animationFillMode: 'both' }}>
-             <Card className="border-none shadow-premium-lg rounded-3xl overflow-hidden bg-white/95">
-                <CardHeader className="bg-slate-50 border-b border-slate-100 py-6 px-8 flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg font-black text-soil-dark uppercase tracking-widest flex items-center gap-2">
-                    <TrendingUp size={22} className="text-primary-600" />
-                    {t('dashboard.today_prices')}
-                  </CardTitle>
-                  <Link to="/markets" className="text-primary-600 font-bold hover:underline text-sm uppercase tracking-widest">
-                    {t('dashboard.view_all')}
-                  </Link>
-                </CardHeader>
-                <CardContent className="p-8">
-                  <PriceSummary state={user?.state} />
-                </CardContent>
-             </Card>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+            {quickActions.map((action, i) => (
+              <Link
+                key={action.to}
+                to={action.to}
+                className="agri-card agri-card-interactive flex flex-col items-center justify-center p-4 text-center animate-fade-in-up"
+                style={{ animationDelay: `${i * 0.03}s`, animationFillMode: 'both' }}
+              >
+                <div className="p-3 rounded-2xl theme-brand-chip mb-3">
+                  <action.icon size={22} strokeWidth={1.9} />
+                </div>
+                <span className="text-xs font-semibold theme-heading leading-snug line-clamp-2">
+                  {action.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-             <Card className="border-none shadow-premium-lg rounded-3xl overflow-hidden bg-white/95">
-                <CardHeader className="bg-slate-50 border-b border-slate-100 py-6 px-8 flex flex-row items-center justify-between">
-                  <CardTitle className="text-lg font-black text-soil-dark uppercase tracking-widest flex items-center gap-2">
-                    <Sprout size={22} className="text-primary-600" />
-                    {t('dashboard.recommended_schemes')}
-                  </CardTitle>
-                  <Link to="/schemes" className="text-primary-600 font-bold hover:underline text-sm uppercase tracking-widest">
-                    {t('dashboard.view_all')}
-                  </Link>
-                </CardHeader>
-                <CardContent className="p-8">
-                  <RecommendedSchemes state={user?.state} crops={user?.crops_grown} />
-                </CardContent>
-             </Card>
+        {/* Dashboard Widgets Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-4 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Wind size={18} className="theme-brand-text" />
+                  <span>
+                    {t('dashboard.weather_in')} {user?.village || t('dashboard.your_area')}
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <WeatherWidget lat={user?.latitude} lon={user?.longitude} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <AlertCircle size={18} className="text-amber-500" />
+                  <span>{t('dashboard.active_alerts')}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ActiveAlerts />
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="lg:col-span-8 space-y-6">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <TrendingUp size={20} className="theme-brand-text" />
+                  <span>{t('dashboard.today_prices')}</span>
+                </CardTitle>
+                <Link
+                  to={ROUTES.markets}
+                  className="theme-brand-text text-xs font-bold hover:underline inline-flex items-center gap-1"
+                >
+                  <span>{t('dashboard.view_all')}</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </CardHeader>
+              <CardContent>
+                <PriceSummary state={user?.state} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <Sprout size={20} className="theme-brand-text" />
+                  <span>{t('dashboard.recommended_schemes')}</span>
+                </CardTitle>
+                <Link
+                  to={ROUTES.schemes}
+                  className="theme-brand-text text-xs font-bold hover:underline inline-flex items-center gap-1"
+                >
+                  <span>{t('dashboard.view_all')}</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </CardHeader>
+              <CardContent>
+                <RecommendedSchemes state={user?.state} crops={user?.crops_grown} />
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
